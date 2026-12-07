@@ -60,9 +60,15 @@ export const questGrupPath = (jenis: string, kode: string) =>
 /**
  * Tujuan setelah onboarding selesai, dan setelah login bagi yang sudah
  * onboarding. Dulu "/student" (CareerPath AI lama), lalu "/dashboard" yang
- * tidak pernah ada. Sekarang Explore, layar utama aplikasi.
+ * tidak pernah ada, lalu Explore.
+ *
+ * Sekarang Beranda. Usability test November 2026: aplikasinya terasa sekali
+ * pakai, karena pengguna yang kembali mendarat di Explore -- layar untuk
+ * mencari profesi, pekerjaan yang sudah ia selesaikan. Beranda menjawab
+ * "apa langkah saya berikutnya", dan untuk yang belum memilih profesi langkah
+ * itu memang Career Discovery, jadi pengguna baru tidak kehilangan pintunya.
  */
-export const HOME_AFTER_ONBOARDING: string = ROUTES.explore;
+export const HOME_AFTER_ONBOARDING: string = ROUTES.beranda;
 
 /**
  * Rute yang menyembunyikan navigasi aplikasi sepenuhnya.

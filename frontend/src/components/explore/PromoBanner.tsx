@@ -85,9 +85,22 @@ type Props = {
    * banner ini adalah pintunya.
    */
   sorot?: boolean;
+  /**
+   * Warna celah antara banner dan bingkai sorotnya; harus sama dengan latar
+   * tempat banner berada. Bawaannya abu-abu kolom kiri Explore; Beranda
+   * berlatar putih.
+   */
+  celahSorot?: string;
 };
 
-export default function PromoBanner({ variant, href, className = "", overrides, sorot = false }: Props) {
+export default function PromoBanner({
+  variant,
+  href,
+  className = "",
+  overrides,
+  sorot = false,
+  celahSorot = "ring-offset-[#E7EAF2]",
+}: Props) {
   const b = BANNERS[variant];
 
   return (
@@ -95,7 +108,7 @@ export default function PromoBanner({ variant, href, className = "", overrides, 
       href={href}
       style={{ backgroundColor: b.bg }}
       className={`group relative block min-h-[200px] overflow-hidden rounded-2xl transition-opacity hover:opacity-95 sm:min-h-[180px] lg:min-h-[200px] ${
-        sorot ? "ring-2 ring-violet-500 ring-offset-2 ring-offset-[#E7EAF2]" : ""
+        sorot ? `ring-2 ring-violet-500 ring-offset-2 ${celahSorot}` : ""
       } ${className}`}
     >
       {sorot && (
