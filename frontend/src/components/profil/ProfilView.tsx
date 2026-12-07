@@ -20,6 +20,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
+  ArrowRight,
   Box,
   CircleCheck,
   Layers,
@@ -61,8 +62,11 @@ function Label({ judul, catatan }: { judul: string; catatan: string }) {
   );
 }
 
-/** Kotak isian dengan label kecil di dalamnya, seperti di desain tab Pendidikan. */
-function Kotak({
+/**
+ * Kotak isian dengan label kecil di dalamnya, seperti di desain tab Pendidikan.
+ * Diekspor karena langkah "posisi studi" di Check-in memakai isian yang sama.
+ */
+export function Kotak({
   label,
   kunci = false,
   children,
@@ -485,6 +489,19 @@ export default function ProfilView() {
                 ? "Jenjang, jurusan, dan status lulus menentukan seluruh roadmap, jadi ketiganya tidak bisa diubah dari sini."
                 : "Jenjang dan jurusan menentukan seluruh roadmap, jadi keduanya tidak bisa diubah dari sini."}
             </p>
+
+            <Link
+              href={ROUTES.checkIn}
+              className="flex items-center justify-between gap-3 rounded-2xl bg-[#FAFAFA] px-4 py-3.5 transition-colors hover:bg-slate-100"
+            >
+              <span className="min-w-0">
+                <span className="block text-[14.5px] font-semibold text-slate-900">Check-in semester</span>
+                <span className="mt-0.5 block text-[13px] leading-snug text-slate-500">
+                  Perbarui posisi studi sekaligus cek lagi tujuanmu, dan lihat riwayatnya
+                </span>
+              </span>
+              <ArrowRight className="size-4 shrink-0 text-slate-400" aria-hidden />
+            </Link>
           </section>
         ) : (
           <section className="mt-5">
