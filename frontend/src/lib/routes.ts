@@ -22,12 +22,19 @@ export const ROUTES = {
   kebijakanPrivasi: "/kebijakan-privasi",
   bantuan: "/bantuan",
   feedback: "/feedback",
+  // Tujuan tautan "berhenti berlangganan" di email mingguan; dibuka tanpa login.
+  berhentiEmail: "/berhenti-email",
 
   // alur yang harus diselesaikan
   onboarding: "/onboarding",
   careerDna: "/career-dna",
 
   // layar aplikasi
+  beranda: "/beranda",
+  // Peluang dan Check-in dibuka dari Beranda, jadi keduanya berada di bawahnya:
+  // tab Beranda tetap menyala, sama seperti Pencapaian di bawah Progress.
+  peluang: "/beranda/peluang",
+  checkIn: "/beranda/check-in",
   explore: "/explore",
   exploreCari: "/explore/cari",
   roadmap: "/roadmap",
@@ -35,6 +42,7 @@ export const ROUTES = {
   quest: "/quest",
   progress: "/progress",
   pencapaian: "/progress/pencapaian",
+  portofolio: "/progress/portofolio",
   careerInsights: "/career-insights",
   profil: "/profile",
 } as const;
@@ -71,6 +79,7 @@ export const CHROMELESS_ROUTES: string[] = [
   ROUTES.resetSandi,
   ROUTES.onboarding,
   ROUTES.careerDna,
+  ROUTES.berhentiEmail,
 ];
 
 /**
@@ -81,6 +90,7 @@ export const CHROMELESS_ROUTES: string[] = [
 export const APP_SHELL_ROUTES: string[] = [
   // Profil membawa bar atasnya sendiri dan tidak punya bar bawah.
   ROUTES.profil,
+  ROUTES.beranda,
   ROUTES.explore,
   ROUTES.roadmap,
   ROUTES.journey,
