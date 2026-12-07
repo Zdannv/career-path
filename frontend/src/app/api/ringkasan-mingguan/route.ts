@@ -26,6 +26,9 @@
  *   RESEND_API_KEY              kunci API penyedia email
  *   EMAIL_FROM                  pengirim, misalnya "Navika <halo@domainmu.id>"
  * Kalau salah satunya kosong rute ini menjawab 503 dan tidak mengirim apa pun.
+ * Satu lagi boleh ada, tidak wajib:
+ *   EMAIL_REPLY_TO              tujuan balasan, kalau alamat pengirim bukan
+ *                               kotak surat yang dibaca orang
  *
  * Jawabannya hanya angka. Alamat email penerima tidak pernah ikut dikembalikan.
  */
@@ -100,6 +103,7 @@ async function jalankan(request: Request): Promise<Response> {
   const serviceKey = env("SUPABASE_SERVICE_ROLE_KEY");
   const resendKey = env("RESEND_API_KEY");
   const dari = env("EMAIL_FROM");
+  const balasKe = env("EMAIL_REPLY_TO");
   // Tanpa alamat dasar, tautan di email jadi relatif dan tidak bisa dibuka.
   const adaSitus = /^https?:\/\//.test(siteUrl("/"));
   const kurang = [
@@ -144,6 +148,7 @@ async function jalankan(request: Request): Promise<Response> {
     const badan = {
       from: dari,
       to: [b.email],
+      ...(balasKe ? { reply_to: balasKe } : {}),
       subject: surat.subjek,
       html: surat.html,
       text: surat.teks,

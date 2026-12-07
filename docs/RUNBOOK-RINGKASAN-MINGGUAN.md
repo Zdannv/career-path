@@ -52,7 +52,8 @@ Resend hanya mengantarnya ke alamat email pemilik akun Resend itu sendiri.
 | `CRON_SECRET` | Teks acak panjang. Buat dengan `openssl rand -hex 32` |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API → `service_role` |
 | `RESEND_API_KEY` | Resend → API Keys |
-| `EMAIL_FROM` | Misalnya `Navika <halo@domainmu.id>` |
+| `EMAIL_FROM` | Misalnya `Navika <halo@domainmu.id>`. Domainnya harus terverifikasi di Resend; alamat Gmail tidak bisa dipakai di sini |
+| `EMAIL_REPLY_TO` | Opsional. Tujuan balasan, boleh alamat mana pun (misalnya Gmail tim) |
 | `NEXT_PUBLIC_SITE_URL` | Sudah ada. Wajib berisi domain produksi lengkap dengan `https://`, karena tautan di email dibangun dari sini |
 
 Keempat nilai pertama **tidak boleh** diberi awalan `NEXT_PUBLIC_`. Kunci
