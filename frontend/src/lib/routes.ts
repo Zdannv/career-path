@@ -41,6 +41,8 @@ export const ROUTES = {
   explore: "/explore",
   exploreCari: "/explore/cari",
   roadmap: "/roadmap",
+  // Roadmap satu halaman untuk dicetak (guru BK, orang tua).
+  roadmapCetak: "/roadmap/cetak",
   journey: "/journey",
   quest: "/quest",
   progress: "/progress",

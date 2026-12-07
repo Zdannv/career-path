@@ -8,6 +8,11 @@
  *   journey_stage(id, ?) isi satu tahap Journey
  *   set_journey_item()   tandai satu item sudah dipelajari
  *
+ * Ditambah satu dari 0062:
+ *
+ *   roadmap_waktu()      rencana menuju target lulus: sisa quest, laju yang
+ *                        dibutuhkan, dan tanggal target tiap tahap
+ *
  * Tab "Jalur Pendidikan" baru diminta saat pengguna menyentuhnya: membuka
  * Roadmap tidak perlu menarik dua jalur berisi delapan langkah yang belum
  * tentu dilihat.
@@ -73,6 +78,11 @@ export type Langkah = {
   dicentang: boolean;
   /** Kotaknya boleh diubah sekarang: langkah sebelumnya sudah selesai. */
   bisa: boolean;
+  /**
+   * Perkiraan tahun langkah ini tuntas (0062). NULL untuk langkah yang sudah
+   * selesai atau terlewati; tidak ada sebelum migrasinya jalan.
+   */
+  perkiraan?: number | null;
 };
 
 export type Jalur = {
@@ -131,9 +141,71 @@ export type JourneyStage = {
   hasil: string[];
 };
 
+// ── rencana waktu (0062) ────────────────────────────────────────────────────
+
+export type StatusLaju =
+  | "TUNTAS"
+  | "CUKUP"
+  | "KURANG"
+  | "BELUM_BERGERAK"
+  /** Semua quest yang tersisa masih tertahan syarat. */
+  | "MENUNGGU"
+  /** Sudah lulus (atau belum mengisi pendidikan): tidak ada tenggat. */
+  | "TANPA_TARGET";
+
+export type TahapWaktu = {
+  kode: string;
+  n_quest: number;
+  n_selesai: number;
+  /** Belum selesai dan tertahan syarat (semester magang, jenjang lamaran). */
+  n_tertahan: number;
+  /** Alasan quest-nya tertahan. NULL kalau tidak ada yang tertahan. */
+  catatan: string | null;
+  /** Tanggal target tahap ini di rencana menuju lulus. */
+  target: string | null;
+  /** Kapan tahap ini selesai kalau laju 4 minggu terakhir dipertahankan. */
+  perkiraan: string | null;
+};
+
+export type RoadmapWaktu = {
+  has_career: boolean;
+  sedang_studi: boolean;
+  /** "Sarjana (S1) · semester 3". NULL kalau pendidikan belum diisi. */
+  posisi: string | null;
+  target_lulus: string | null;
+  /** PROFIL: tahun yang diisi pengguna. PERKIRAAN: dihitung dari kelas/semester. */
+  sumber_target: "PROFIL" | "PERKIRAAN" | null;
+  minggu_tersisa: number | null;
+  n_quest: number;
+  n_selesai: number;
+  n_tertahan: number;
+  /** Quest selesai dalam 28 hari terakhir. */
+  selesai_4_minggu: number;
+  /** Quest per minggu supaya sisa rencana tuntas sebelum lulus. */
+  laju_perlu: number | null;
+  status_laju: StatusLaju;
+  perkiraan_tuntas: string | null;
+  tahap: TahapWaktu[];
+};
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Panggilan
 // ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Pelengkap layar Roadmap: kalau migrasi 0062 belum jalan atau panggilannya
+ * gagal, hasilnya null dan Roadmap tampil tanpa unsur waktu.
+ */
+export async function ambilRoadmapWaktu(): Promise<RoadmapWaktu | null> {
+  const { data, error } = await supabase.rpc("roadmap_waktu").maybeSingle();
+  if (error || !data) return null;
+  const w = data as RoadmapWaktu;
+  return {
+    ...w,
+    laju_perlu: w.laju_perlu == null ? null : Number(w.laju_perlu),
+    tahap: Array.isArray(w.tahap) ? w.tahap : [],
+  };
+}
 
 export async function ambilRoadmapState(): Promise<RoadmapState | null> {
   const { data, error } = await supabase.rpc("roadmap_state").maybeSingle();
@@ -240,6 +312,22 @@ export function ringkasanItem(
   }
   if (!item.length) return null;
   return { selesai: item.filter((x) => x.status === "SELESAI").length, total: item.length, label };
+}
+
+/**
+ * Laju dalam kalimat: "2 quest per minggu" atau "1 quest tiap 3 minggu".
+ *
+ * Di bawah satu quest per minggu angkanya dibalik, karena "0,4 quest per
+ * minggu" tidak bisa dibayangkan siapa pun. Pembulatannya selalu ke arah yang
+ * lebih rajin, supaya orang yang mengikuti kalimat ini tidak tertinggal.
+ */
+export function kalimatLaju(perMinggu: number): string {
+  if (perMinggu >= 1) {
+    const n = Math.ceil(perMinggu * 10) / 10;
+    return `${String(n).replace(".", ",")} quest per minggu`;
+  }
+  const tiap = Math.floor(1 / perMinggu);
+  return tiap <= 1 ? "1 quest per minggu" : `1 quest tiap ${tiap} minggu`;
 }
 
 /** "±5-6 Tahun", atau "±5 Tahun" kalau rentangnya sama. */

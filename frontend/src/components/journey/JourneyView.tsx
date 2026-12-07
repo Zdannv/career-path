@@ -44,17 +44,9 @@ import {
   type JourneyStage,
   type RoadmapState,
 } from "@/lib/roadmapJourney";
-import { ambilBeranda, type JenisGrup, type QuestBeranda } from "@/lib/quest";
+import { ambilBeranda, type QuestBeranda } from "@/lib/quest";
 import { ROUTES, questGrupPath } from "@/lib/routes";
-
-/** Jenis quest per tahap Journey; sama dengan quest_group_kinds.stage_code. */
-const JENIS_TAHAP: Record<string, JenisGrup[]> = {
-  EKSPLORASI: ["EKSPLORASI"],
-  PONDASI: ["SOFT_SKILL"],
-  KEAHLIAN: ["HARD_SKILL", "TOOL"],
-  PENGALAMAN: ["PENGALAMAN"],
-  BERKARIER: ["BERKARIER"],
-};
+import { grupTahap } from "@/lib/tahapQuest";
 
 type TujuanQuest = { href: string; judul: string; isi: string; tombol: string };
 
@@ -67,8 +59,7 @@ type TujuanQuest = { href: string; judul: string; isi: string; tombol: string };
  *   semuanya selesai           -> layar Quest
  */
 function tujuanQuest(stage: string, terkunci: boolean, b: QuestBeranda | null): TujuanQuest {
-  const jenis = JENIS_TAHAP[stage] ?? [];
-  const grup = b?.grup.find((x) => jenis.includes(x.jenis));
+  const grup = grupTahap(stage, b);
   if (grup) {
     const sisa = Math.max(grup.n_quest - grup.n_selesai, 0);
     return {
