@@ -22,14 +22,19 @@
  * berarti membuka tab lain dan ponsel kadang memuat ulang halaman yang
  * ditinggal. Pemanggil memberi `key` per quest dan aksi, jadi lembar dipasang
  * ulang untuk tiap quest dan drafnya dibaca saat itu.
+ *
+ * Sejak 0057 jawaban quest dibaca Mentor (model bahasa). Itu disebut di bawah
+ * kolom jawaban sebelum pengguna menulis, dan hanya kalau Mentor memang
+ * terpasang di server ini.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Check, Copy, Loader2 } from "lucide-react";
+import { BookOpen, Check, Copy, Loader2, MessageCircle } from "lucide-react";
 import Sheet from "@/components/profesi/Sheet";
 import MetaQuest from "@/components/quest/MetaQuest";
 import { MAKS_JAWABAN, MIN_JAWABAN, tautanSumber, type Quest, type QuestGrup } from "@/lib/quest";
+import { mentorTersedia } from "@/lib/questBekal";
 
 export type Aksi = "ambil" | "selesaikan";
 
@@ -208,6 +213,19 @@ export default function KonfirmasiQuest({
   const tanya = mode === "AMBIL";
   const [jawaban, setJawaban] = useState(() => (quest ? bacaDraf(quest.key) : ""));
 
+  const [mentor, setMentor] = useState(false);
+
+  useEffect(() => {
+    if (!tanya) return;
+    let batal = false;
+    mentorTersedia().then((v) => {
+      if (!batal) setMentor(v);
+    });
+    return () => {
+      batal = true;
+    };
+  }, [tanya]);
+
   function ubah(isi: string) {
     setJawaban(isi);
     if (quest) tulisDraf(quest.key, isi);
@@ -286,6 +304,13 @@ export default function KonfirmasiQuest({
                   {kurang
                     ? `Minimal ${MIN_JAWABAN} karakter (${panjang}/${MIN_JAWABAN}).`
                     : "Siap diselesaikan. Jawabanmu tersimpan dan bisa dibaca lagi."}
+                </p>
+              )}
+              {tanya && mentor && (
+                <p className="mt-1.5 flex items-start gap-1.5 text-[12px] leading-snug text-slate-500">
+                  <MessageCircle className="mt-px size-3.5 shrink-0 text-violet-600" aria-hidden />
+                  Setelah dikirim, Mentor Navika (AI) membaca jawabanmu dan memberi masukan. Jangan
+                  tulis data pribadi di sini.
                 </p>
               )}
             </div>

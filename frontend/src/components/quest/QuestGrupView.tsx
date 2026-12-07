@@ -14,6 +14,10 @@
  * partisipan tidak tahu bahwa baris quest-nya berubah jadi tombol Selesaikan.
  * Jawaban yang sudah dikirim bisa dibaca lagi di baris quest yang selesai.
  *
+ * Sejak 0057: grup berisi pertanyaan dibuka dengan kartu Bekal (bahan singkat
+ * untuk profesi pengguna), dan tiap jawaban dibalas Mentor di bawah barisnya.
+ * Keduanya pelengkap: kalau tidak tersedia, layar ini tampil seperti dulu.
+ *
  * Yang boleh ditekan ditentukan database (`bisa`): grup terbuka, level
  * sebelumnya selesai untuk hard skill dan tools, syarat waktu magang, dan
  * seterusnya. Setelah setiap aksi, grup dimuat ulang dari server — status
@@ -26,10 +30,12 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Check, ChevronDown, ChevronRight, CircleCheck, Loader2, Lock } from "lucide-react";
 import { AppTopNav } from "@/components/explore/AppNav";
 import Sheet from "@/components/profesi/Sheet";
+import BekalQuest from "@/components/quest/BekalQuest";
 import KonfirmasiQuest, { hapusDraf, type Aksi } from "@/components/quest/KonfirmasiQuest";
 import MetaQuest from "@/components/quest/MetaQuest";
 import SuksesQuest from "@/components/quest/SuksesQuest";
 import TipsBanner from "@/components/quest/TipsBanner";
+import UmpanBalikMentor from "@/components/quest/UmpanBalikMentor";
 import {
   ambilGrup,
   ambilQuest,
@@ -149,6 +155,7 @@ function BarisQuest({
         </p>
       )}
       {selesai && q.jawaban && <JawabanTersimpan teks={q.jawaban} />}
+      {selesai && q.jawaban && <UmpanBalikMentor questKey={q.key} awal={q.umpan_balik ?? null} />}
     </li>
   );
 }
@@ -288,6 +295,16 @@ export default function QuestGrupView({ slug, kode }: { slug: string; kode: stri
         ) : (
           <>
             <TipsBanner tips={grup.tips} besar={grup.tips.gambar === "RESOURCE"} />
+
+            {/* Hanya grup berisi pertanyaan yang punya bekal. */}
+            {grup.mode === "AMBIL" && (
+              <BekalQuest
+                key={`${slug}:${kode}`}
+                slug={slug}
+                kode={kode}
+                awalBuka={!grup.quest.some((q) => q.status === "SELESAI")}
+              />
+            )}
 
             {!grup.terbuka && grup.alasan_kunci && (
               <p className="mt-4 flex items-start gap-2 rounded-xl bg-slate-100 px-4 py-3 text-[13px] text-slate-600">

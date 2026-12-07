@@ -17,6 +17,11 @@ export const metadata: Metadata = {
  * Desember 2026: ditambah tenggat (0053), check-in (0055), dan ringkasan
  * mingguan lewat email beserta Resend sebagai pengirimnya (0056). Kalau
  * penyedia emailnya diganti, nama di bagian 4 ikut diganti.
+ *
+ * Desember 2026 (0057): jawaban quest dibaca model bahasa lewat Groq untuk
+ * tanggapan Mentor, dan bekal quest disusun model yang sama. Kalau penyedia
+ * modelnya diganti, atau yang dikirim ke sana bertambah, bagian 2, 3, dan 4
+ * ikut diperbarui.
  */
 const BAGIAN: BagianLegal[] = [
   {
@@ -62,8 +67,8 @@ const BAGIAN: BagianLegal[] = [
           </li>
           <li>
             <strong>Data aktivitas:</strong> profesi yang Kamu simpan atau pilih, jalur pendidikan,
-            progres roadmap dan journey, quest yang diselesaikan beserta jawaban yang Kamu tulis,
-            XP, badge, dan notifikasi.
+            progres roadmap dan journey, quest yang diselesaikan beserta jawaban yang Kamu tulis
+            dan tanggapan Mentor atas jawaban itu, XP, badge, dan notifikasi.
           </li>
           <li>
             <strong>Tenggat dan check-in:</strong> peluang yang Kamu simpan, tenggat yang Kamu
@@ -108,6 +113,11 @@ const BAGIAN: BagianLegal[] = [
           Isinya langkah berikutnya, tenggat terdekat, dan ajakan check-in. Bawaannya mati, dan
           Kamu bisa mematikannya lagi kapan saja.
         </li>
+        <li>
+          Menyusun bekal belajar di tiap quest dan memberi tanggapan atas jawaban quest-mu.
+          Keduanya ditulis oleh model bahasa (AI), bukan oleh orang. Isinya bisa keliru, jadi
+          anggap sebagai masukan dan bukan penilaian resmi atas kemampuanmu.
+        </li>
         <li>Membalas pertanyaan dan menindaklanjuti laporan yang Kamu kirim.</li>
         <li>
           Memahami cara Navika dipakai secara keseluruhan agar fitur dan perhitungannya bisa
@@ -139,6 +149,13 @@ const BAGIAN: BagianLegal[] = [
             <strong>Resend:</strong> mengirim email ringkasan mingguan. Yang diteruskan hanya
             alamat emailmu dan isi email itu sendiri (nama depan, profesi yang Kamu tuju, quest
             berikutnya, dan judul tenggatmu), dan hanya kalau Kamu menyalakan ringkasan mingguan.
+          </li>
+          <li>
+            <strong>Groq:</strong> menjalankan model bahasa untuk bekal quest dan tanggapan
+            Mentor. Untuk tanggapan Mentor, yang diteruskan adalah nama profesi yang Kamu tuju,
+            pertanyaan quest, dan jawaban yang Kamu tulis. Nama, alamat email, dan identitas
+            akunmu tidak ikut dikirim. Karena isi jawaban ikut terkirim, jangan menulis data
+            pribadi di kolom jawaban quest.
           </li>
           <li>
             <strong>Layanan analitik:</strong> mencatat kunjungan halaman untuk memahami pemakaian

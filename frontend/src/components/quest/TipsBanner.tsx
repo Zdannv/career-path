@@ -37,7 +37,7 @@ function IkonAi() {
   );
 }
 
-function IkonYoutube() {
+export function IkonYoutube() {
   return (
     <svg viewBox="0 0 16 12" className="h-3 w-4" aria-hidden>
       <rect width="16" height="12" rx="3" fill="#FF0000" />
@@ -46,7 +46,7 @@ function IkonYoutube() {
   );
 }
 
-function IkonGoogle() {
+export function IkonGoogle() {
   return (
     <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
       <path d="M15.7 8.2c0-.6-.1-1.1-.2-1.6H8v3h4.3a3.7 3.7 0 0 1-1.6 2.4v2h2.6c1.5-1.4 2.4-3.4 2.4-5.8z" fill="#4285F4" />

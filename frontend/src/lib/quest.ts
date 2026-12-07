@@ -11,11 +11,14 @@
  *   quest_minggu_ini(n)      kartu "Quest minggu ini" di Explore
  *   quest_streak()           hari beruntun menyelesaikan quest (0051)
  *
+ * Bekal dan umpan balik Mentor (0057) ada di lib/questBekal.ts.
+ *
  * Aturan buka-kunci, urutan level, syarat magang, dan nilai XP semuanya
  * diputuskan database. Layar hanya menampilkan `bisa` dan `alasan` yang
  * dikirimkannya — tombol yang dinonaktifkan di sini kenyamanan, bukan aturan.
  */
 
+import type { UmpanBalik } from "@/lib/questAi";
 import { supabase } from "@/lib/supabaseClient";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -85,6 +88,8 @@ export type Quest = {
   alasan: string | null;
   /** Jawaban atau catatan yang ditulis saat menyelesaikan (0051). */
   jawaban?: string | null;
+  /** Tanggapan Mentor atas jawaban itu (0057). NULL kalau belum ada. */
+  umpan_balik?: UmpanBalik | null;
 };
 
 export type Tips = {
