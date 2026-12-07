@@ -50,8 +50,20 @@ export type Praktikum = {
   xp: number;
   /** Grup quest-nya sudah terbuka untuk pengguna ini. */
   terbuka: boolean;
+  /** Sejak 0059: kemajuan quest di grup ini. Praktikum adalah langkah terakhirnya. */
+  n_quest?: number;
+  n_selesai?: number;
+  /** Formulir kirim boleh dibuka sekarang; diputuskan database (0059). */
+  bisa?: boolean;
+  /** Kenapa belum bisa. NULL kalau bisa atau sudah lulus. */
+  alasan?: string | null;
   kiriman: KirimanPraktikum | null;
 };
+
+/** Sebelum 0059 database hanya mengirim `terbuka`. */
+export function bisaKirim(p: Praktikum): boolean {
+  return p.bisa ?? (p.terbuka && p.kiriman?.status !== "LULUS");
+}
 
 export type StatusKilat = {
   /** Berapa hari kartu kilat grup ini pernah dituntaskan. */

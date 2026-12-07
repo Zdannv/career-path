@@ -24,10 +24,13 @@ order by r.created_at;
 
 ## Alur
 
-1. Pengguna membuka satu grup quest. Di bawah kartu Bekal ada kartu Praktikum:
-   tugas, kriteria lulus, dan tombol kirim.
-2. Pengguna mengirim laporan (minimal 50 karakter) dan tautan hasil (opsional).
-   Statusnya **Menunggu review**. Selama menunggu, kiriman masih boleh diperbaiki.
+1. Tiap grup quest dikerjakan berurutan: pelajari Bekal, kerjakan semua quest
+   grup itu, baru praktikum. Kartu Praktikum ada di akhir halaman grup dan
+   terkunci sampai semua quest grup itu selesai (migrasi 0059); selama
+   terkunci, tugasnya tetap bisa diintip.
+2. Setelah terbuka, pengguna mengirim laporan (minimal 50 karakter) dan tautan
+   hasil (opsional). Statusnya **Menunggu review**. Selama menunggu, kiriman
+   masih boleh diperbaiki.
 3. Reviewer membuka `/review` (tautannya muncul di layar Quest bagi akun
    reviewer), mencentang kriteria yang terpenuhi, lalu memutuskan:
    - **Luluskan**: hanya bisa kalau semua kriteria dicentang. Pengguna mendapat

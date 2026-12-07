@@ -13,20 +13,21 @@
  * Kalau bekal tidak tersedia (belum dikonfigurasi, model tidak menjawab,
  * grup tanpa pertanyaan) kartu ini tidak tampil sama sekali.
  *
- * Sejak 0058 Bekal juga membawa dua hal yang dikerjakan, bukan dibaca:
- * kartu kilat dari ketiga istilahnya, dan kartu Praktikum di bawahnya yang
- * tugasnya adalah tantangan "Coba sekarang" dan hasilnya diperiksa reviewer.
- * Keduanya dimuat setelah bekalnya ada; kalau 0058 belum jalan, Bekal tampil
- * seperti di 0057.
+ * Sejak 0058 istilah di Bekal juga jadi kartu kilat, dan tantangan "Coba
+ * sekarang" menjadi tugas Praktikum yang diperiksa reviewer. Sejak 0059
+ * praktikum itu langkah terakhir grup: kartunya tampil di bawah daftar quest
+ * (lihat QuestGrupView), dan di sini hanya ada penunjuk ke sana. Status kartu
+ * kilat dan ada-tidaknya praktikum dikirim layar grup; kalau belum ada,
+ * Bekal tampil seperti di 0057.
  */
 
 import { useEffect, useState } from "react";
-import { ChevronDown, FlaskConical, Sparkles } from "lucide-react";
+import { ChevronDown, ChevronRight, ClipboardCheck, FlaskConical, Sparkles } from "lucide-react";
+import { JudulLangkah, gulirKe } from "@/components/quest/AlurGrup";
 import KartuKilat from "@/components/quest/KartuKilat";
-import PraktikumQuest from "@/components/quest/PraktikumQuest";
 import { IkonGoogle, IkonYoutube } from "@/components/quest/TipsBanner";
 import { ambilBekal, tautanCari, type Bekal } from "@/lib/questBekal";
-import { ambilTambahan, type Tambahan } from "@/lib/questPraktik";
+import type { StatusKilat } from "@/lib/questPraktik";
 
 type Keadaan =
   | { tahap: "diam" }
@@ -41,46 +42,59 @@ export default function BekalQuest({
   slug,
   kode,
   awalBuka,
+  kilat,
+  adaPraktikum,
+  langkah,
+  onSiap,
 }: {
   slug: string;
   kode: string;
   /** Terbuka kalau belum ada quest di grup ini yang selesai. */
   awalBuka: boolean;
+  /** Status kartu kilat grup ini; null kalau belum diketahui. */
+  kilat: StatusKilat | null;
+  /** Grup ini punya praktikum di akhir: tantangannya tampil di sana. */
+  adaPraktikum: boolean;
+  /** Judul kecil di atas kartu, mis. "Langkah 1 · Pelajari". */
+  langkah?: string | null;
+  /**
+   * Bekalnya sudah ada. `baru` kalau baru saja disusun: praktikum grup ini
+   * ikut baru ada, jadi layar grup perlu memuatnya.
+   */
+  onSiap?: (baru: boolean) => void;
 }) {
   const [k, setK] = useState<Keadaan>({ tahap: "diam" });
   // Kartu "Kilat hari ini" di Beranda menautkan ke sini dengan #kilat.
   const [buka, setBuka] = useState(
     () => awalBuka || (typeof window !== "undefined" && window.location.hash === "#kilat"),
   );
-  const [tambahan, setTambahan] = useState<Tambahan | null>(null);
 
   useEffect(() => {
     let batal = false;
+    let disusun = false;
     ambilBekal(slug, kode, () => {
+      disusun = true;
       if (!batal) setK({ tahap: "menyusun" });
     }).then((bekal) => {
       if (batal) return;
       setK(bekal ? { tahap: "ada", bekal } : { tahap: "diam" });
-      // Praktikum dan kartu kilat bergantung pada bekal yang sudah tersimpan.
-      if (bekal) {
-        void ambilTambahan(slug, kode).then((t) => {
-          if (!batal) setTambahan(t);
-        });
-      }
+      if (bekal) onSiap?.(disusun);
     });
     return () => {
       batal = true;
     };
-  }, [slug, kode]);
+  }, [slug, kode, onSiap]);
 
   if (k.tahap === "diam") return null;
 
   if (k.tahap === "menyusun") {
     return (
+      <div id="kilat" className="scroll-mt-28">
+      {langkah && <JudulLangkah teks={langkah} />}
       <section
         aria-busy
         aria-label="Bekal dari Navika"
-        className="mt-4 rounded-[20px] border border-violet-100 bg-white px-4 py-4"
+        className={`rounded-[20px] border border-violet-100 bg-white px-4 py-4 ${langkah ? "" : "mt-4"}`}
       >
         <p className="flex items-center gap-1.5 text-[13px] font-semibold text-violet-600">
           <Sparkles className="size-3.5" aria-hidden />
@@ -92,17 +106,17 @@ export default function BekalQuest({
           <div className="h-3 w-2/3 animate-pulse rounded-full bg-slate-100" />
         </div>
       </section>
+      </div>
     );
   }
 
   const b = k.bekal;
-  const praktikum = tambahan?.praktikum ?? null;
   return (
-    <>
+    <div id="kilat" className="scroll-mt-28">
+    {langkah && <JudulLangkah teks={langkah} />}
     <section
-      id="kilat"
       aria-label="Bekal dari Navika"
-      className="mt-4 scroll-mt-28 overflow-hidden rounded-[20px] border border-violet-100 bg-white"
+      className={`overflow-hidden rounded-[20px] border border-violet-100 bg-white ${langkah ? "" : "mt-4"}`}
     >
       <button
         type="button"
@@ -150,12 +164,23 @@ export default function BekalQuest({
             </div>
           )}
 
-          {tambahan?.kilat && (
-            <KartuKilat slug={slug} kode={kode} istilah={b.istilah} awal={tambahan.kilat} />
-          )}
+          {kilat && <KartuKilat slug={slug} kode={kode} istilah={b.istilah} awal={kilat} />}
 
-          {/* Kalau praktikumnya ada, tantangan ini tampil di kartu Praktikum di bawah. */}
-          {!praktikum && (
+          {/* Kalau praktikumnya ada, tantangan ini jadi tugas di akhir grup. */}
+          {adaPraktikum ? (
+            <button
+              type="button"
+              onClick={() => gulirKe("praktikum")}
+              className="flex w-full items-center gap-2.5 rounded-2xl bg-[#EEEAFE] px-3.5 py-3 text-left transition-colors hover:bg-[#E4DDFD]"
+            >
+              <ClipboardCheck className="size-4 shrink-0 text-violet-700" aria-hidden />
+              <span className="min-w-0 flex-1 text-[13px] leading-snug text-slate-800">
+                <span className="font-semibold">Ada praktikum di akhir grup ini.</span> Kerjakan
+                quest dulu, lalu praktikkan dan kirim hasilnya untuk direview tim Navika.
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-violet-700" aria-hidden />
+            </button>
+          ) : (
             <div className="rounded-2xl bg-[#EEEAFE] px-3.5 py-3">
               <p className="flex items-center gap-1.5 text-[12px] font-semibold text-violet-700">
                 <FlaskConical className="size-3.5" aria-hidden />
@@ -208,8 +233,6 @@ export default function BekalQuest({
         </div>
       )}
     </section>
-
-    {praktikum && <PraktikumQuest slug={slug} kode={kode} awal={praktikum} />}
-    </>
+    </div>
   );
 }

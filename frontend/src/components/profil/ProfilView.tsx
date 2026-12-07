@@ -594,7 +594,12 @@ export default function ProfilView() {
                         <p className="mt-1 text-[13.5px] leading-relaxed text-slate-500">{n.isi}</p>
                         {n.link && (
                           <Link
-                            href={n.link}
+                            // Praktikum ada di akhir halaman grup quest-nya (0059).
+                            href={
+                              n.kind === "PRAKTIKUM" && !n.link.includes("#")
+                                ? `${n.link}#praktikum`
+                                : n.link
+                            }
                             className="mt-2.5 inline-block text-[13.5px] font-semibold text-violet-600"
                           >
                             {LABEL_TAUTAN[n.kind]}

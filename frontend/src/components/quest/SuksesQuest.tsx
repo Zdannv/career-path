@@ -10,23 +10,42 @@
  * menawarkan dua jalan keluar (lanjut mengerjakan quest, atau kembali ke
  * Explore), sedangkan yang berbadge hanya "Close" — supaya badge-nya sempat
  * dilihat dulu, bukan langsung terlewat oleh tombol lanjut.
+ *
+ * Sejak 0059: kalau quest ini yang terakhir di grupnya dan grup itu punya
+ * praktikum, layar ini mengabarkan bahwa praktikumnya terbuka dan tombol
+ * utamanya membawa pengguna ke sana. Jumlah tombol tiap bentuk tidak berubah.
  */
 
 import { useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Compass } from "lucide-react";
+import { ArrowRight, ClipboardCheck, Compass } from "lucide-react";
 import { ROUTES } from "@/lib/routes";
 import type { HasilSelesai } from "@/lib/quest";
 
 const PESAN = "Satu misi terselesaikan. Setiap langkah kecil membawa dampak besar bagi progresmu.";
 
+function KabarPraktikum() {
+  return (
+    <p className="mt-5 flex items-start gap-2.5 rounded-2xl bg-[#EEEAFE] px-4 py-3 text-left text-[13.5px] leading-relaxed text-slate-800">
+      <ClipboardCheck className="mt-0.5 size-4 shrink-0 text-violet-700" aria-hidden />
+      <span>
+        <span className="font-semibold">Semua quest di grup ini selesai.</span> Praktikumnya
+        sekarang terbuka: langkah terakhir, hasilnya direview tim Navika.
+      </span>
+    </p>
+  );
+}
+
 export default function SuksesQuest({
   hasil,
   onTutup,
+  lanjutPraktikum = false,
 }: {
   hasil: HasilSelesai | null;
   onTutup: () => void;
+  /** Quest terakhir grup ini baru selesai dan praktikumnya terbuka. */
+  lanjutPraktikum?: boolean;
 }) {
   const router = useRouter();
 
@@ -84,13 +103,15 @@ export default function SuksesQuest({
               </span>
             </p>
 
+            {lanjutPraktikum && <KabarPraktikum />}
+
             <button
               type="button"
               onClick={onTutup}
               autoFocus
               className="mt-7 w-full rounded-full bg-[#7033FF] py-3.5 text-[15px] font-medium text-white transition-colors hover:bg-violet-700"
             >
-              Close
+              {lanjutPraktikum ? "Lanjut ke praktikum" : "Close"}
             </button>
           </>
         ) : (
@@ -118,14 +139,16 @@ export default function SuksesQuest({
               </span>
             </p>
 
-            <div className="mt-8 space-y-2.5">
+            {lanjutPraktikum && <KabarPraktikum />}
+
+            <div className={`space-y-2.5 ${lanjutPraktikum ? "mt-6" : "mt-8"}`}>
               <button
                 type="button"
                 onClick={onTutup}
                 autoFocus
                 className="flex w-full items-center justify-center gap-2 rounded-full bg-[#7033FF] py-3.5 text-[15px] font-medium text-white transition-colors hover:bg-violet-700"
               >
-                Kembali ke Quest
+                {lanjutPraktikum ? "Lanjut ke praktikum" : "Kembali ke Quest"}
                 <ArrowRight className="size-4" aria-hidden />
               </button>
               <button

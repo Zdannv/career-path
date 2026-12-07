@@ -18,6 +18,17 @@
  * untuk profesi pengguna), dan tiap jawaban dibalas Mentor di bawah barisnya.
  * Keduanya pelengkap: kalau tidak tersedia, layar ini tampil seperti dulu.
  *
+ * Sejak 0059 grup yang punya praktikum dikerjakan berurutan dan layar ini
+ * menampilkannya begitu: penanda alur di atas, lalu
+ *
+ *   Langkah 1  Pelajari        kartu Bekal
+ *   Langkah 2  Kerjakan quest  daftar quest
+ *   Langkah 3  Praktikum       terkunci sampai semua quest selesai
+ *
+ * Praktikum dan status kartu kilat dimuat di sini (bukan di kartu Bekal)
+ * karena penanda alur dan kartu Praktikum sama-sama memerlukannya, dan
+ * keduanya harus ikut berubah begitu quest terakhir selesai.
+ *
  * Yang boleh ditekan ditentukan database (`bisa`): grup terbuka, level
  * sebelumnya selesai untuk hard skill dan tools, syarat waktu magang, dan
  * seterusnya. Setelah setiap aksi, grup dimuat ulang dari server — status
@@ -30,9 +41,11 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Check, ChevronDown, ChevronRight, CircleCheck, Loader2, Lock } from "lucide-react";
 import { AppTopNav } from "@/components/explore/AppNav";
 import Sheet from "@/components/profesi/Sheet";
+import AlurGrup, { JudulLangkah, gulirKe, type Langkah } from "@/components/quest/AlurGrup";
 import BekalQuest from "@/components/quest/BekalQuest";
 import KonfirmasiQuest, { hapusDraf, type Aksi } from "@/components/quest/KonfirmasiQuest";
 import MetaQuest from "@/components/quest/MetaQuest";
+import PraktikumQuest from "@/components/quest/PraktikumQuest";
 import SuksesQuest from "@/components/quest/SuksesQuest";
 import TipsBanner from "@/components/quest/TipsBanner";
 import UmpanBalikMentor from "@/components/quest/UmpanBalikMentor";
@@ -45,7 +58,66 @@ import {
   type Quest,
   type QuestGrup,
 } from "@/lib/quest";
+import {
+  ambilTambahan,
+  bisaKirim,
+  type KirimanPraktikum,
+  type Praktikum,
+  type Tambahan,
+} from "@/lib/questPraktik";
 import { ROUTES, profesiPath } from "@/lib/routes";
+
+/** Praktikum dan kartu kilat pelengkap: gagal memuatnya tidak menggagalkan layar. */
+const muatTambahan = (slug: string, kode: string) =>
+  ambilTambahan(slug, kode).catch(() => null);
+
+/**
+ * Tiga langkah grup berpraktikum dan keadaannya sekarang. Angkanya dari daftar
+ * quest yang dikirim server; boleh-tidaknya praktikum dari `bisa` server.
+ */
+function susunAlur(grup: QuestGrup, t: Tambahan | null, p: Praktikum): Langkah[] {
+  const n = grup.quest.length;
+  const s = grup.quest.filter((q) => q.status === "SELESAI").length;
+  const questSelesai = n > 0 && s >= n;
+  // Bekal tidak punya tombol "selesai": dianggap sudah dilewati begitu
+  // pengguna mulai mengerjakan sesuatu di grup ini.
+  const mulai = grup.quest.some((q) => q.status !== "BELUM") || (t?.kilat?.kali ?? 0) > 0;
+  const st = p.kiriman?.status ?? null;
+  const boleh = bisaKirim(p);
+  return [
+    { id: "kilat", judul: "Pelajari", ket: "Bekal 2 menit", keadaan: mulai ? "selesai" : "aktif" },
+    {
+      id: "quest",
+      judul: "Kerjakan quest",
+      ket: `${s} dari ${n} selesai`,
+      keadaan: questSelesai ? "selesai" : !grup.terbuka ? "kunci" : mulai ? "aktif" : "nanti",
+    },
+    {
+      id: "praktikum",
+      judul: "Praktikum",
+      ket:
+        st === "LULUS"
+          ? "Lulus review"
+          : st === "MENUNGGU"
+            ? "Menunggu review"
+            : st === "REVISI"
+              ? "Perlu revisi"
+              : boleh
+                ? "Kirim hasil"
+                : "Setelah quest",
+      keadaan:
+        st === "LULUS"
+          ? "selesai"
+          : st === "MENUNGGU"
+            ? "menunggu"
+            : st === "REVISI"
+              ? "revisi"
+              : boleh
+                ? "aktif"
+                : "kunci",
+    },
+  ];
+}
 
 // ── tombol di kanan baris quest ────────────────────────────────────────────
 
@@ -165,6 +237,7 @@ function BarisQuest({
 export default function QuestGrupView({ slug, kode }: { slug: string; kode: string }) {
   const router = useRouter();
   const [grup, setGrup] = useState<QuestGrup | null>(null);
+  const [tambahan, setTambahan] = useState<Tambahan | null>(null);
   const [muat, setMuat] = useState(true);
   const [galatMuat, setGalatMuat] = useState<string | null>(null);
 
@@ -172,13 +245,24 @@ export default function QuestGrupView({ slug, kode }: { slug: string; kode: stri
   const [proses, setProses] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
   const [hasil, setHasil] = useState<HasilSelesai | null>(null);
+  // Quest terakhir grup ini baru saja selesai: layar sukses menawarkan praktikum.
+  const [kePraktikum, setKePraktikum] = useState(false);
   const [tujuanBuka, setTujuanBuka] = useState(false);
+
+  // Hanya grup berisi pertanyaan yang berbekal, dan hanya yang berbekal yang
+  // punya praktikum.
+  const praktikum = grup?.mode === "AMBIL" ? (tambahan?.praktikum ?? null) : null;
+  const alur = grup && praktikum ? susunAlur(grup, tambahan, praktikum) : null;
+  const nSelesai = grup?.quest.filter((q) => q.status === "SELESAI").length ?? 0;
 
   useEffect(() => {
     let batal = false;
-    ambilGrup(slug, kode)
-      .then((g) => {
-        if (!batal) setGrup(g);
+    // Dimuat bersama supaya penanda alur sudah ada sejak tampilan pertama.
+    Promise.all([ambilGrup(slug, kode), muatTambahan(slug, kode)])
+      .then(([g, t]) => {
+        if (batal) return;
+        setGrup(g);
+        setTambahan(t);
       })
       .catch(() => {
         if (!batal) setGalatMuat("Gagal memuat quest. Coba muat ulang halaman.");
@@ -191,11 +275,29 @@ export default function QuestGrupView({ slug, kode }: { slug: string; kode: stri
     };
   }, [slug, kode]);
 
-  /** Setelah ambil/selesaikan: status dan kunci level berikutnya dari server. */
-  async function muatUlang(): Promise<QuestGrup | null> {
+  /** Bekal baru saja disusun: praktikum grup ini baru ada sekarang. */
+  const bekalSiap = useCallback(
+    (baru: boolean) => {
+      if (!baru) return;
+      void muatTambahan(slug, kode).then((t) => {
+        if (t) setTambahan(t);
+      });
+    },
+    [slug, kode],
+  );
+
+  /**
+   * Setelah ambil/selesaikan: status dan kunci level berikutnya dari server.
+   * Setelah quest selesai, praktikumnya ikut dimuat karena bisa baru terbuka.
+   */
+  async function muatUlang(denganPraktikum = false): Promise<QuestGrup | null> {
     try {
-      const g = await ambilGrup(slug, kode);
+      const [g, t] = await Promise.all([
+        ambilGrup(slug, kode),
+        denganPraktikum ? muatTambahan(slug, kode) : null,
+      ]);
       setGrup(g);
+      if (t) setTambahan(t);
       return g;
     } catch {
       // Aksinya sudah tersimpan; daftar yang basi diperbaiki saat halaman
@@ -221,10 +323,17 @@ export default function QuestGrupView({ slug, kode }: { slug: string; kode: stri
         const q = g?.quest.find((x) => x.key === pilih.q.key);
         setPilih(q && g?.mode === "AMBIL" ? { q, aksi: "selesaikan" } : null);
       } else {
+        // Hanya untuk tulisan di layar sukses; kuncinya tetap dari server
+        // lewat muatUlang di bawah.
+        const terakhir =
+          !!praktikum &&
+          !praktikum.kiriman &&
+          !!grup?.quest.every((q) => q.key === pilih.q.key || q.status === "SELESAI");
         setHasil(await selesaikanQuest(pilih.q.key, jawaban));
+        setKePraktikum(terakhir);
         hapusDraf(pilih.q.key);
         setPilih(null);
-        await muatUlang();
+        await muatUlang(true);
       }
     } catch (e) {
       setGalat(pesanGalat(e));
@@ -233,7 +342,17 @@ export default function QuestGrupView({ slug, kode }: { slug: string; kode: stri
     }
   }
 
-  const tutupSukses = useCallback(() => setHasil(null), []);
+  const tutupSukses = useCallback(() => {
+    setHasil(null);
+    if (!kePraktikum) return;
+    setKePraktikum(false);
+    // Layar sukses mengunci gulir halaman; tunggu sampai dilepas.
+    window.setTimeout(() => gulirKe("praktikum"), 80);
+  }, [kePraktikum]);
+
+  function kirimanBaru(k: KirimanPraktikum) {
+    setTambahan((t) => (t?.praktikum ? { ...t, praktikum: { ...t.praktikum, kiriman: k } } : t));
+  }
 
   function kembali() {
     // Masuk langsung lewat tautan: tidak ada riwayat untuk dimundurkan.
@@ -296,6 +415,8 @@ export default function QuestGrupView({ slug, kode }: { slug: string; kode: stri
           <>
             <TipsBanner tips={grup.tips} besar={grup.tips.gambar === "RESOURCE"} />
 
+            {alur && <AlurGrup langkah={alur} />}
+
             {/* Hanya grup berisi pertanyaan yang punya bekal. */}
             {grup.mode === "AMBIL" && (
               <BekalQuest
@@ -303,6 +424,10 @@ export default function QuestGrupView({ slug, kode }: { slug: string; kode: stri
                 slug={slug}
                 kode={kode}
                 awalBuka={!grup.quest.some((q) => q.status === "SELESAI")}
+                kilat={tambahan?.kilat ?? null}
+                adaPraktikum={!!praktikum}
+                langkah={praktikum ? "Langkah 1 · Pelajari" : null}
+                onSiap={bekalSiap}
               />
             )}
 
@@ -313,11 +438,31 @@ export default function QuestGrupView({ slug, kode }: { slug: string; kode: stri
               </p>
             )}
 
-            <ul className="mt-5">
-              {grup.quest.map((q) => (
-                <BarisQuest key={q.key} q={q} mode={grup.mode} onAksi={(a) => buka(q, a)} />
-              ))}
-            </ul>
+            <section id="quest" aria-label="Daftar quest" className="scroll-mt-28">
+              {praktikum && (
+                <JudulLangkah
+                  teks="Langkah 2 · Kerjakan quest"
+                  ket={`${nSelesai} dari ${grup.quest.length} selesai`}
+                />
+              )}
+              <ul className={praktikum ? "" : "mt-5"}>
+                {grup.quest.map((q) => (
+                  <BarisQuest key={q.key} q={q} mode={grup.mode} onAksi={(a) => buka(q, a)} />
+                ))}
+              </ul>
+            </section>
+
+            {/* Langkah terakhir: terkunci sampai semua quest di atas selesai. */}
+            {praktikum && (
+              <PraktikumQuest
+                key={`${slug}:${kode}`}
+                slug={slug}
+                kode={kode}
+                praktikum={praktikum}
+                onKiriman={kirimanBaru}
+                langkah="Langkah 3 · Praktikum"
+              />
+            )}
 
             {grup.tujuan && grup.tujuan.length > 0 && (
               <button
@@ -375,7 +520,7 @@ export default function QuestGrupView({ slug, kode }: { slug: string; kode: stri
         </div>
       </Sheet>
 
-      <SuksesQuest hasil={hasil} onTutup={tutupSukses} />
+      <SuksesQuest hasil={hasil} onTutup={tutupSukses} lanjutPraktikum={kePraktikum} />
     </div>
   );
 }
