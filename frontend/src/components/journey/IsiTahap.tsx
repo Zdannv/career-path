@@ -3,25 +3,31 @@
 /**
  * Isi tengah layar Journey. Bentuknya berbeda tiap tahap:
  *
- *   TOPIK        daftar ikon + judul + penjelasan (tahap Eksplorasi)
- *   SOFT_SKILL   kartu berikon warna dengan "3 Quest" dan lembar detail
- *   SKILL_TOOLS  dua tab, hard skill dan tools, dalam tabel berstatus
- *   KEGIATAN     daftar kegiatan yang bisa ditempuh (tahap Pengalaman)
+ *   TOPIK        lima topik yang dibuka satu per satu (tahap Eksplorasi)
+ *   SOFT_SKILL   kartu berikon warna dengan kemajuan quest dan lembar detail
+ *   SKILL_TOOLS  dua tab, hard skill dan tools, sebagai daftar berstatus
+ *   KEGIATAN     kegiatan yang bisa ditempuh, bertanda kalau sudah dijalani
+ *                (tahap Pengalaman)
  *   NONE         tidak ada isi; tahap terakhir hanya hero dan kotak hasil
  *
  * Yang membedakan hanya penyajian — semua datanya sudah dirakit RPC
  * journey_stage(), termasuk statusnya, jadi komponen ini tidak menghitung apa
- * pun sendiri.
+ * pun sendiri. Angka "2 dari 3 quest" datang dari quest_beranda() lewat
+ * `kemajuan`; grup yang tidak ada di sana cukup memakai statusnya.
  *
  * Kode item soft skill, hard skill, dan tools sama dengan kode grup quest-nya
  * (quest_sinkron_journey menulis keduanya dari sumber yang sama), jadi tiap
  * kartu bisa menaut langsung ke /quest/<jenis>/<kode>. Sebelum usability test
  * November 2026 tidak ada satu pun tautan dari sini ke quest.
+ *
+ * Sejak Desember 2026 statusnya ikut digambar di tiap kartu. Sebelumnya hanya
+ * tabel hard skill dan tools yang menampilkannya; sisanya judul dan paragraf,
+ * sehingga layar ini terbaca sebagai teks informasi saja.
  */
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, ChevronRight, Lock, ScrollText } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronRight, Lock } from "lucide-react";
 import HasilBox from "@/components/journey/HasilBox";
 import Ikon from "@/components/journey/Ikon";
 import Sheet from "@/components/profesi/Sheet";
@@ -33,28 +39,12 @@ import type {
   ItemTopik,
   JourneyStage,
   KontenSkillTools,
+  StatusItem,
 } from "@/lib/roadmapJourney";
 import { questGrupPath } from "@/lib/routes";
 
-// ── tahap 1 dan 4: daftar sederhana ─────────────────────────────────────────
-
-function DaftarTopik({ items }: { items: ItemTopik[] }) {
-  return (
-    <ul className="divide-y divide-slate-100">
-      {items.map((t) => (
-        <li key={t.kode} className="py-4 first:pt-0">
-          <div className="flex items-center gap-2.5">
-            <Ikon nama={t.ikon} className="size-5 shrink-0 text-violet-600" />
-            <h3 className="text-[15.5px] font-bold text-slate-900">{t.judul}</h3>
-          </div>
-          <p className="mt-1.5 text-[13.5px] leading-relaxed text-slate-500">{t.isi}</p>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-// ── tahap 2: kartu soft skill ───────────────────────────────────────────────
+/** Kemajuan quest per grup yang sedang terbuka; kuncinya "<JENIS>|<kode>". */
+export type Kemajuan = Map<string, { n_quest: number; n_selesai: number }>;
 
 const TONE: Record<string, string> = {
   biru: "bg-sky-100 text-sky-600",
@@ -65,59 +55,259 @@ const TONE: Record<string, string> = {
   merah: "bg-rose-100 text-rose-600",
 };
 
+/** Warna ubin ikon untuk item yang tidak membawa warnanya sendiri. */
+const TONE_BERGILIR = ["ungu", "biru", "hijau", "oranye", "merah", "kuning"];
+
+const TEKS_STATUS: Record<StatusItem, string> = {
+  SELESAI: "text-emerald-700",
+  BERLANGSUNG: "text-violet-700",
+  BELUM_MULAI: "text-slate-500",
+};
+
+/** Satu segmen per quest; yang hijau sudah selesai. */
+function Segmen({ total, terisi }: { total: number; terisi: number }) {
+  return (
+    <span className="flex shrink-0 gap-1" aria-hidden>
+      {Array.from({ length: total }, (_, i) => (
+        <span
+          key={i}
+          className={`h-1.5 w-5 rounded-full ${i < terisi ? "bg-emerald-500" : "bg-slate-200"}`}
+        />
+      ))}
+    </span>
+  );
+}
+
+// ── tahap 1: topik yang dibuka satu per satu ────────────────────────────────
+
+function DaftarTopik({ items }: { items: ItemTopik[] }) {
+  const [buka, setBuka] = useState<string | null>(items[0]?.kode ?? null);
+  return (
+    <ul className="space-y-2.5">
+      {items.map((t, i) => {
+        const on = buka === t.kode;
+        return (
+          <li
+            key={t.kode}
+            className={`rounded-2xl border transition-colors ${
+              on ? "border-violet-200 bg-violet-50/60" : "border-slate-200 bg-white"
+            }`}
+          >
+            <h3>
+              <button
+                type="button"
+                onClick={() => setBuka(on ? null : t.kode)}
+                aria-expanded={on}
+                aria-controls={`topik-${t.kode}`}
+                className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-left"
+              >
+                <span
+                  className={`grid size-10 shrink-0 place-items-center rounded-xl ${
+                    TONE[TONE_BERGILIR[i % TONE_BERGILIR.length]]
+                  }`}
+                >
+                  <Ikon nama={t.ikon} className="size-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[11.5px] font-medium text-slate-500">
+                    Topik {i + 1} dari {items.length}
+                  </span>
+                  <span className="block text-[15px] font-bold leading-snug text-slate-900">
+                    {t.judul}
+                  </span>
+                </span>
+                <ChevronDown
+                  className={`size-5 shrink-0 text-slate-400 transition-transform motion-reduce:transition-none ${
+                    on ? "rotate-180" : ""
+                  }`}
+                  aria-hidden
+                />
+              </button>
+            </h3>
+            {on && (
+              <p
+                id={`topik-${t.kode}`}
+                className="px-3.5 pb-4 text-[13.5px] leading-relaxed text-slate-600 sm:pl-[66px]"
+              >
+                {t.isi}
+              </p>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+// ── tahap 4: kegiatan ───────────────────────────────────────────────────────
+
+function DaftarKegiatan({ items }: { items: ItemTopik[] }) {
+  return (
+    <ul className="space-y-2.5">
+      {items.map((t, i) => {
+        const selesai = t.status === "SELESAI";
+        return (
+          <li
+            key={t.kode}
+            className={`flex gap-3.5 rounded-2xl border p-3.5 ${
+              selesai ? "border-emerald-200 bg-emerald-50/60" : "border-slate-200 bg-white"
+            }`}
+          >
+            <span
+              className={`grid size-10 shrink-0 place-items-center rounded-xl ${
+                selesai
+                  ? "bg-emerald-500 text-white"
+                  : TONE[TONE_BERGILIR[i % TONE_BERGILIR.length]]
+              }`}
+            >
+              {selesai ? (
+                <Check className="size-5" aria-hidden />
+              ) : (
+                <Ikon nama={t.ikon} className="size-5" />
+              )}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <h3 className="text-[15px] font-bold leading-snug text-slate-900">{t.judul}</h3>
+                {selesai && (
+                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                    Sudah dijalani
+                  </span>
+                )}
+              </div>
+              <p className="mt-1 text-[13.5px] leading-relaxed text-slate-600">{t.isi}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+// ── tahap 2: kartu soft skill ───────────────────────────────────────────────
+
 function KartuSoftSkill({
   item,
   onDetail,
   terkunci,
+  maju,
 }: {
   item: ItemSoftSkill;
   onDetail: () => void;
   terkunci: boolean;
+  maju?: { n_quest: number; n_selesai: number };
 }) {
+  const selesai = item.status === "SELESAI";
+  const total = maju?.n_quest ?? item.n_quest;
+  const terisi = selesai ? total : (maju?.n_selesai ?? 0);
+  const tombol = selesai
+    ? "Lihat lagi"
+    : terkunci
+      ? "Lihat quest"
+      : item.status === "BERLANGSUNG"
+        ? "Lanjutkan"
+        : "Mulai";
+
   return (
-    <article className="flex gap-3.5 border-b border-slate-100 py-4 last:border-b-0">
-      <span
-        className={`grid size-11 shrink-0 place-items-center rounded-xl ${
-          TONE[item.tone] ?? TONE.ungu
-        }`}
-      >
-        <Ikon nama={item.ikon} className="size-5" />
-      </span>
+    <article
+      className={`rounded-2xl border p-3.5 ${
+        selesai ? "border-emerald-200 bg-emerald-50/60" : "border-slate-200 bg-white"
+      }`}
+    >
+      <div className="flex gap-3.5">
+        <span
+          className={`relative grid size-11 shrink-0 place-items-center rounded-xl ${
+            TONE[item.tone] ?? TONE.ungu
+          }`}
+        >
+          <Ikon nama={item.ikon} className="size-5" />
+          {selesai && (
+            <span className="absolute -bottom-1 -right-1 grid size-[18px] place-items-center rounded-full bg-emerald-500 text-white ring-2 ring-white">
+              <Check className="size-3" aria-hidden />
+            </span>
+          )}
+        </span>
 
-      <div className="min-w-0 flex-1">
-        <h3 className="text-[15.5px] font-bold text-slate-900">{item.judul}</h3>
-        <p className="mt-1 text-[13.5px] leading-relaxed text-slate-500">{item.isi}</p>
-
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={onDetail}
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-600 underline-offset-2 hover:underline"
-          >
-            <ScrollText className="size-4 text-violet-500" aria-hidden />
-            {item.n_quest} Quest · lihat detail
-          </button>
-          <Link
-            href={questGrupPath("soft-skill", item.kode)}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold transition-colors ${
-              terkunci
-                ? "border border-slate-200 text-slate-500 hover:bg-slate-50"
-                : "bg-violet-600 text-white hover:bg-violet-700"
-            }`}
-          >
-            {terkunci && <Lock className="size-3.5" aria-hidden />}
-            Kerjakan Quest
-            <ArrowUpRight className="size-4" aria-hidden />
-          </Link>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="text-[15.5px] font-bold leading-snug text-slate-900">{item.judul}</h3>
+            <StatusPill status={item.status} />
+          </div>
+          <p className="mt-1 text-[13.5px] leading-relaxed text-slate-600">{item.isi}</p>
         </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5 border-t border-slate-200/70 pt-3">
+        <button
+          type="button"
+          onClick={onDetail}
+          className="inline-flex items-center gap-2.5 rounded-lg text-left text-[12.5px] text-slate-600"
+        >
+          <Segmen total={total} terisi={terisi} />
+          <span>
+            <span className="font-semibold text-slate-900">
+              {terisi} dari {total}
+            </span>{" "}
+            quest · <span className="underline underline-offset-2">lihat isinya</span>
+          </span>
+        </button>
+        <Link
+          href={questGrupPath("soft-skill", item.kode)}
+          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold transition-colors ${
+            selesai || terkunci
+              ? "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              : "bg-violet-600 text-white hover:bg-violet-700"
+          }`}
+        >
+          {terkunci && !selesai && <Lock className="size-3.5" aria-hidden />}
+          {tombol}
+          <ArrowUpRight className="size-4" aria-hidden />
+        </Link>
       </div>
     </article>
   );
 }
 
-// ── tahap 3: tabel hard skill dan tools ─────────────────────────────────────
+// ── tahap 3: hard skill dan tools ───────────────────────────────────────────
 
-function TabelSkill({ label, slug, items }: { label: string; slug: string; items: ItemSkill[] }) {
+/** Bulatan di kiri baris: centang, sedang dikerjakan, atau nomor urut. */
+function TandaStatus({ status, nomor }: { status: StatusItem; nomor: number }) {
+  if (status === "SELESAI") {
+    return (
+      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-emerald-500 text-white">
+        <Check className="size-4" aria-hidden />
+      </span>
+    );
+  }
+  return (
+    <span
+      className={`grid size-8 shrink-0 place-items-center rounded-full text-[13px] font-bold ${
+        status === "BERLANGSUNG"
+          ? "bg-violet-600 text-white"
+          : "border border-slate-200 bg-white font-semibold text-slate-500"
+      }`}
+      aria-hidden
+    >
+      {nomor}
+    </span>
+  );
+}
+
+function DaftarSkill({
+  label,
+  jenis,
+  slug,
+  items,
+  kemajuan,
+  terkunci,
+}: {
+  label: string;
+  jenis: "HARD_SKILL" | "TOOL";
+  slug: string;
+  items: ItemSkill[];
+  kemajuan: Kemajuan;
+  terkunci: boolean;
+}) {
   if (!items.length) {
     return (
       <p className="rounded-xl bg-slate-50 px-4 py-5 text-center text-[13px] text-slate-500">
@@ -125,53 +315,133 @@ function TabelSkill({ label, slug, items }: { label: string; slug: string; items
       </p>
     );
   }
+  const nSelesai = items.filter((s) => s.status === "SELESAI").length;
+  // Yang disorot: item pertama yang belum selesai, kalau tahapnya sudah terbuka.
+  const berikut = terkunci ? undefined : items.find((s) => s.status !== "SELESAI")?.kode;
+
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200">
-      <div className="flex items-center justify-between gap-3 bg-slate-100 px-4 py-2.5">
-        <span className="text-[13.5px] font-semibold text-slate-700">{label}</span>
-        <span className="text-[13.5px] font-semibold text-slate-700">Status</span>
+    <div>
+      <div className="flex items-center gap-3">
+        <div
+          role="progressbar"
+          aria-label={`${label} yang selesai`}
+          aria-valuemin={0}
+          aria-valuemax={items.length}
+          aria-valuenow={nSelesai}
+          className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100"
+        >
+          <div
+            className="h-full rounded-full bg-emerald-500 transition-[width] duration-500 motion-reduce:transition-none"
+            style={{ width: `${(nSelesai / items.length) * 100}%` }}
+          />
+        </div>
+        <p className="shrink-0 text-[12.5px] text-slate-600">
+          <span className="font-semibold text-slate-900">
+            {nSelesai} dari {items.length}
+          </span>{" "}
+          selesai
+        </p>
       </div>
-      <ul>
-        {items.map((s) => (
-          <li key={s.kode} className="border-b border-slate-100 last:border-b-0">
-            <Link
-              href={questGrupPath(slug, s.kode)}
-              className="flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-slate-50"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="text-[14px] font-semibold leading-snug text-slate-900">{s.judul}</p>
-                {s.isi && (
-                  <p className="mt-0.5 text-[12.5px] leading-relaxed text-slate-500">{s.isi}</p>
-                )}
-                <p className="mt-1 text-[12px] font-medium text-violet-700">Kerjakan quest-nya</p>
-              </div>
-              <StatusPill status={s.status} />
-              <ChevronRight className="mt-0.5 size-4 shrink-0 text-slate-400" aria-hidden />
-            </Link>
-          </li>
-        ))}
-      </ul>
+
+      <ol className="mt-3 space-y-2">
+        {items.map((s, i) => {
+          const maju = kemajuan.get(`${jenis}|${s.kode}`);
+          const lanjut = s.kode === berikut;
+          const selesai = s.status === "SELESAI";
+          return (
+            <li key={s.kode}>
+              <Link
+                href={questGrupPath(slug, s.kode)}
+                className={`flex items-start gap-3 rounded-2xl border px-3.5 py-3 transition-colors ${
+                  selesai
+                    ? "border-emerald-200 bg-emerald-50/60 hover:bg-emerald-50"
+                    : lanjut
+                      ? "border-violet-300 bg-violet-50/70 hover:bg-violet-50"
+                      : "border-slate-200 bg-white hover:bg-slate-50"
+                }`}
+              >
+                <TandaStatus status={s.status} nomor={i + 1} />
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span className="text-[14px] font-semibold leading-snug text-slate-900">
+                      {s.judul}
+                    </span>
+                    {lanjut && (
+                      <span className="rounded-full bg-violet-600 px-2 py-0.5 text-[10.5px] font-semibold text-white">
+                        Berikutnya
+                      </span>
+                    )}
+                  </span>
+                  {s.isi && (
+                    <span className="mt-0.5 line-clamp-2 text-[12.5px] leading-relaxed text-slate-500">
+                      {s.isi}
+                    </span>
+                  )}
+                  <span className={`mt-1 block text-[12px] font-medium ${TEKS_STATUS[s.status]}`}>
+                    {selesai
+                      ? "Selesai"
+                      : maju
+                        ? `${maju.n_selesai} dari ${maju.n_quest} quest selesai`
+                        : s.status === "BERLANGSUNG"
+                          ? "Sedang dikerjakan"
+                          : terkunci
+                            ? "Belum terbuka"
+                            : "Belum mulai"}
+                  </span>
+                </span>
+                <ChevronRight className="mt-1.5 size-4 shrink-0 text-slate-400" aria-hidden />
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }
 
-function SkillDanTools({ konten }: { konten: KontenSkillTools }) {
+function hitung(items: ItemSkill[]): string {
+  return `${items.filter((s) => s.status === "SELESAI").length}/${items.length}`;
+}
+
+function SkillDanTools({
+  konten,
+  kemajuan,
+  terkunci,
+}: {
+  konten: KontenSkillTools;
+  kemajuan: Kemajuan;
+  terkunci: boolean;
+}) {
   const [tab, setTab] = useState<"hard" | "tools">("hard");
   return (
     <div>
       <TabSwitch
         tabs={[
-          { kode: "hard" as const, label: "Hard Skill" },
-          { kode: "tools" as const, label: "Tools" },
+          { kode: "hard" as const, label: `Hard Skill · ${hitung(konten.hard_skill)}` },
+          { kode: "tools" as const, label: `Tools · ${hitung(konten.tools)}` },
         ]}
         aktif={tab}
         onPilih={setTab}
       />
       <div className="mt-4">
         {tab === "hard" ? (
-          <TabelSkill label="Hard Skill" slug="hard-skill" items={konten.hard_skill} />
+          <DaftarSkill
+            label="Hard Skill"
+            jenis="HARD_SKILL"
+            slug="hard-skill"
+            items={konten.hard_skill}
+            kemajuan={kemajuan}
+            terkunci={terkunci}
+          />
         ) : (
-          <TabelSkill label="Tools" slug="tools" items={konten.tools} />
+          <DaftarSkill
+            label="Tools"
+            jenis="TOOL"
+            slug="tools"
+            items={konten.tools}
+            kemajuan={kemajuan}
+            terkunci={terkunci}
+          />
         )}
       </div>
     </div>
@@ -180,12 +450,16 @@ function SkillDanTools({ konten }: { konten: KontenSkillTools }) {
 
 // ── penampung ───────────────────────────────────────────────────────────────
 
+const KOSONG: Kemajuan = new Map();
+
 export default function IsiTahap({
   tahap,
   terkunci = false,
+  kemajuan = KOSONG,
 }: {
   tahap: JourneyStage;
   terkunci?: boolean;
+  kemajuan?: Kemajuan;
 }) {
   const [detail, setDetail] = useState<ItemSoftSkill | null>(null);
 
@@ -200,25 +474,33 @@ export default function IsiTahap({
         <div className="mt-5">
           {tahap.content_kind === "TOPIK" && <DaftarTopik items={tahap.konten as ItemTopik[]} />}
           {tahap.content_kind === "KEGIATAN" && (
-            <DaftarTopik items={tahap.konten as ItemTopik[]} />
+            <DaftarKegiatan items={tahap.konten as ItemTopik[]} />
           )}
-          {tahap.content_kind === "SOFT_SKILL" &&
-            (tahap.konten as ItemSoftSkill[]).map((s) => (
-              <KartuSoftSkill
-                key={s.kode}
-                item={s}
-                onDetail={() => setDetail(s)}
-                terkunci={terkunci}
-              />
-            ))}
+          {tahap.content_kind === "SOFT_SKILL" && (
+            <div className="space-y-2.5">
+              {(tahap.konten as ItemSoftSkill[]).map((s) => (
+                <KartuSoftSkill
+                  key={s.kode}
+                  item={s}
+                  onDetail={() => setDetail(s)}
+                  terkunci={terkunci}
+                  maju={kemajuan.get(`SOFT_SKILL|${s.kode}`)}
+                />
+              ))}
+            </div>
+          )}
           {tahap.content_kind === "SKILL_TOOLS" && (
-            <SkillDanTools konten={tahap.konten as KontenSkillTools} />
+            <SkillDanTools
+              konten={tahap.konten as KontenSkillTools}
+              kemajuan={kemajuan}
+              terkunci={terkunci}
+            />
           )}
         </div>
       </section>
 
       <div className="mt-7">
-        <HasilBox hasil={tahap.hasil} />
+        <HasilBox hasil={tahap.hasil} selesai={tahap.persen >= 100} />
       </div>
 
       <Sheet buka={detail !== null} onTutup={() => setDetail(null)} judul={detail?.judul ?? ""}>

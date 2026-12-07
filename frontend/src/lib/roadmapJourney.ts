@@ -213,6 +213,35 @@ export const LABEL_STATUS: Record<StatusItem, string> = {
   SELESAI: "Selesai",
 };
 
+/**
+ * Berapa item sebuah tahap yang sudah selesai, untuk baris di bawah hero.
+ *
+ * null untuk tahap yang itemnya tidak punya status sendiri: lima topik
+ * Eksplorasi hanya bacaan (kemajuannya ada di persen tahap), dan tahap terakhir
+ * tidak punya item.
+ */
+export function ringkasanItem(
+  t: JourneyStage,
+): { selesai: number; total: number; label: string } | null {
+  let item: { status: StatusItem }[];
+  let label: string;
+  if (t.content_kind === "SOFT_SKILL") {
+    item = t.konten as ItemSoftSkill[];
+    label = "soft skill";
+  } else if (t.content_kind === "SKILL_TOOLS") {
+    const k = t.konten as KontenSkillTools;
+    item = [...(k.hard_skill ?? []), ...(k.tools ?? [])];
+    label = "skill dan tools";
+  } else if (t.content_kind === "KEGIATAN") {
+    item = t.konten as ItemTopik[];
+    label = "kegiatan";
+  } else {
+    return null;
+  }
+  if (!item.length) return null;
+  return { selesai: item.filter((x) => x.status === "SELESAI").length, total: item.length, label };
+}
+
 /** "±5-6 Tahun", atau "±5 Tahun" kalau rentangnya sama. */
 export function rentangTahun(min: number, max: number): string {
   return min === max ? `±${min}` : `±${min}-${max}`;
