@@ -27,6 +27,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Box,
+  ClipboardCheck,
   CircleCheck,
   Layers,
   Loader2,
@@ -99,6 +100,7 @@ const IKON_NOTIF: Record<JenisNotifikasi, LucideIcon> = {
   BADGE: Medal,
   LEVEL: Layers,
   TAHAP: Box,
+  PRAKTIKUM: ClipboardCheck,
 };
 
 const LABEL_TAUTAN: Record<JenisNotifikasi, string> = {
@@ -106,6 +108,7 @@ const LABEL_TAUTAN: Record<JenisNotifikasi, string> = {
   BADGE: "Lihat pencapaian",
   LEVEL: "Lihat progress",
   TAHAP: "Buka Journey",
+  PRAKTIKUM: "Buka praktikum",
 };
 
 // ── layar ───────────────────────────────────────────────────────────────────

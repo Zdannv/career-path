@@ -22,6 +22,11 @@ export const metadata: Metadata = {
  * tanggapan Mentor, dan bekal quest disusun model yang sama. Kalau penyedia
  * modelnya diganti, atau yang dikirim ke sana bertambah, bagian 2, 3, dan 4
  * ikut diperbarui.
+ *
+ * Desember 2026 (0058): praktikum dikirim pengguna dan diperiksa reviewer
+ * MANUSIA dari tim Navika. Laporan dan tautannya TIDAK dikirim ke model
+ * bahasa. Reviewer tidak melihat nama atau email pengirim; kalau itu berubah,
+ * bagian 2 dan 4 wajib diperbarui dulu.
  */
 const BAGIAN: BagianLegal[] = [
   {
@@ -71,6 +76,10 @@ const BAGIAN: BagianLegal[] = [
             dan tanggapan Mentor atas jawaban itu, XP, badge, dan notifikasi.
           </li>
           <li>
+            <strong>Praktikum:</strong> laporan dan tautan hasil yang Kamu kirim untuk diperiksa,
+            beserta keputusan dan catatan reviewer. Juga hari ketika Kamu menuntaskan kartu kilat.
+          </li>
+          <li>
             <strong>Tenggat dan check-in:</strong> peluang yang Kamu simpan, tenggat yang Kamu
             catat sendiri, serta jawaban dan catatan yang Kamu isi saat check-in semester.
           </li>
@@ -118,6 +127,10 @@ const BAGIAN: BagianLegal[] = [
           Keduanya ditulis oleh model bahasa (AI), bukan oleh orang. Isinya bisa keliru, jadi
           anggap sebagai masukan dan bukan penilaian resmi atas kemampuanmu.
         </li>
+        <li>
+          Memeriksa praktikum yang Kamu kirim. Pemeriksanya reviewer dari tim Navika, yaitu orang,
+          bukan AI. Praktikum yang lulus masuk ke portofoliomu.
+        </li>
         <li>Membalas pertanyaan dan menindaklanjuti laporan yang Kamu kirim.</li>
         <li>
           Memahami cara Navika dipakai secara keseluruhan agar fitur dan perhitungannya bisa
@@ -162,6 +175,13 @@ const BAGIAN: BagianLegal[] = [
             secara umum.
           </li>
         </ul>
+        <p>
+          Di dalam tim Navika sendiri, reviewer praktikum membaca laporan dan tautan hasil yang
+          Kamu kirim. Mereka tidak melihat nama, alamat email, maupun identitas akunmu, jadi
+          jangan menuliskannya di laporan. Kalau tautanmu membuka berkas di layanan lain, misalnya
+          Google Drive, apa yang terlihat di sana mengikuti pengaturan berbagi yang Kamu pilih.
+          Laporan praktikum tidak dikirim ke model bahasa.
+        </p>
         <p>
           Sebagian penyedia tersebut dapat menyimpan data di server luar Indonesia. Kami memilih
           penyedia yang menerapkan standar pelindungan data yang setara. Data juga dapat kami

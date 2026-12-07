@@ -45,6 +45,9 @@ export const ROUTES = {
   portofolio: "/progress/portofolio",
   careerInsights: "/career-insights",
   profil: "/profile",
+  // Antrean praktikum untuk reviewer tim Navika (0058). Tidak ada di menu:
+  // tautannya hanya muncul di layar Quest bagi akun yang terdaftar reviewer.
+  review: "/review",
 } as const;
 
 /** Detail profesi, kategori, dan daftar per baris — path-nya bergantung id. */
@@ -103,6 +106,7 @@ export const APP_SHELL_ROUTES: string[] = [
   ROUTES.quest,
   ROUTES.progress,
   ROUTES.careerInsights,
+  ROUTES.review,
 ];
 
 /**

@@ -34,7 +34,7 @@ export type ProfilState = {
   n_notifikasi_baru: number;
 };
 
-export type JenisNotifikasi = "QUEST_MINGGUAN" | "BADGE" | "LEVEL" | "TAHAP";
+export type JenisNotifikasi = "QUEST_MINGGUAN" | "BADGE" | "LEVEL" | "TAHAP" | "PRAKTIKUM";
 
 export type Notifikasi = {
   id: number;

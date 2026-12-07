@@ -34,8 +34,13 @@ export type Bekal = {
   /** Satu contoh di pekerjaan sehari-hari profesi itu. */
   contoh: string;
   istilah: { nama: string; arti: string }[];
-  /** Tantangan praktik 15-30 menit yang bisa dikerjakan sendiri. */
+  /** Tantangan praktik 15-30 menit yang bisa dikerjakan sendiri. Sejak 0058 juga tugas praktikum. */
   coba: string;
+  /**
+   * Yang diperiksa reviewer pada hasil tantangan itu (0058). Kosong pada
+   * bekal lama; database lalu memakai tiga kriteria umum.
+   */
+  kriteria: string[];
   /** Frasa pencarian; tautannya dibuat di layar. */
   cari: string[];
 };
@@ -214,9 +219,17 @@ export function rapikanBekal(mentah: unknown): Bekal | null {
     .filter(Boolean)
     .slice(0, 3);
 
-  // Tiga bagian utamanya wajib ada; istilah dan kata kunci boleh kurang.
+  // Model kadang mengembalikan ketiga kriteria sebagai satu string berisi
+  // `","` di tengahnya; dipecah dulu supaya tidak jadi satu kriteria rusak.
+  const kriteria = (Array.isArray(o.kriteria) ? o.kriteria : [o.kriteria])
+    .flatMap((x) => (typeof x === "string" ? x.split(/"\s*,\s*"/) : []))
+    .map((x) => teks(x.replace(/^[\s"'\[]+|[\s"'\]]+$/g, ""), 120))
+    .filter((x) => x.length >= 8)
+    .slice(0, 3);
+
+  // Tiga bagian utamanya wajib ada; istilah, kriteria, dan kata kunci boleh kurang.
   if (ringkas.length < 40 || contoh.length < 20 || coba.length < 20) return null;
-  return { ringkas, contoh, istilah, coba, cari };
+  return { ringkas, contoh, istilah, coba, kriteria, cari };
 }
 
 /**
@@ -267,10 +280,11 @@ Isi tiap bagian:
 - "contoh": satu situasi kerja nyata yang menunjukkan topik itu dipakai oleh profesi tersebut. Paling banyak 260 karakter.
 - "istilah": tepat tiga istilah yang akan sering ditemui pemula di topik ini, masing-masing dengan arti satu kalimat pendek (paling banyak 110 karakter).
 - "coba": satu tantangan praktik yang bisa dikerjakan sendiri sekarang juga dalam 15 sampai 30 menit, memakai ponsel atau laptop dan alat gratis, tanpa perlu izin siapa pun, dan menghasilkan sesuatu yang bisa dilihat (catatan, tabel, sketsa, atau berkas kecil). Mulai dengan kata kerja. Paling banyak 300 karakter.
+- "kriteria": tepat tiga kriteria untuk hasil tantangan di "coba", yang akan dipakai seorang reviewer manusia untuk memutuskan lulus atau perlu revisi. Tiap kriteria satu kalimat pendek tentang sesuatu yang bisa dilihat pada hasilnya (misalnya jumlah butir, bagian yang harus ada, atau penjelasan yang harus tertulis), bukan tentang usaha atau perasaan. Paling banyak 100 karakter per kriteria.
 - "cari": tepat tiga frasa pencarian pendek (dua sampai lima kata) yang kalau diketik di YouTube memunculkan penjelasan atau tutorial untuk pemula. Boleh campur Indonesia dan Inggris kalau istilah Inggrisnya lebih umum.
 
 Balas HANYA dengan satu objek JSON berbentuk:
-{"ringkas": "...", "contoh": "...", "istilah": [{"nama": "...", "arti": "..."}], "coba": "...", "cari": ["...", "...", "..."]}`;
+{"ringkas": "...", "contoh": "...", "istilah": [{"nama": "...", "arti": "..."}], "coba": "...", "kriteria": ["...", "...", "..."], "cari": ["...", "...", "..."]}`;
 
 function daftar(judul: string, butir: (string | null | undefined)[] | null | undefined): string {
   const isi = (butir ?? []).filter((b): b is string => !!b && b.trim().length > 0);

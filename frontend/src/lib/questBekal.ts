@@ -47,6 +47,9 @@ function bekalSah(v: unknown): Bekal | null {
     contoh: typeof b.contoh === "string" ? b.contoh : "",
     istilah: Array.isArray(b.istilah) ? b.istilah.filter((i) => i?.nama && i?.arti) : [],
     coba: b.coba,
+    kriteria: Array.isArray(b.kriteria)
+      ? b.kriteria.filter((c) => typeof c === "string" && c.trim())
+      : [],
     cari: Array.isArray(b.cari) ? b.cari.filter((c) => typeof c === "string" && c.trim()) : [],
   };
 }
@@ -94,13 +97,16 @@ export function ambilBekal(
       // Nol baris: grup ini memang tidak berbekal (magang, melamar kerja).
       if (error || !data) return null;
 
-      const ada = bekalSah((data as { isi: unknown }).isi);
-      if (ada) return ada;
+      const baris = data as { isi: unknown; konteks: unknown };
+      const ada = bekalSah(baris.isi);
+      // Konteks hanya ikut kalau bekalnya belum ada, atau bekal lama yang
+      // belum punya kriteria praktikum dan perlu disusun ulang sekali (0058).
+      if (ada && !baris.konteks) return ada;
 
       sedangMenyusun.add(kunci);
       pendengar.get(kunci)?.forEach((f) => f());
       const baru = await kirim<{ bekal?: unknown }>("/api/quest/bekal", { slug, kode });
-      return bekalSah(baru?.bekal);
+      return bekalSah(baru?.bekal) ?? ada;
     } finally {
       sedangMenyusun.delete(kunci);
       pendengar.delete(kunci);

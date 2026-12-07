@@ -12,12 +12,21 @@
  * hanya orang pertama yang membuka sebuah grup yang menunggu beberapa detik.
  * Kalau bekal tidak tersedia (belum dikonfigurasi, model tidak menjawab,
  * grup tanpa pertanyaan) kartu ini tidak tampil sama sekali.
+ *
+ * Sejak 0058 Bekal juga membawa dua hal yang dikerjakan, bukan dibaca:
+ * kartu kilat dari ketiga istilahnya, dan kartu Praktikum di bawahnya yang
+ * tugasnya adalah tantangan "Coba sekarang" dan hasilnya diperiksa reviewer.
+ * Keduanya dimuat setelah bekalnya ada; kalau 0058 belum jalan, Bekal tampil
+ * seperti di 0057.
  */
 
 import { useEffect, useState } from "react";
 import { ChevronDown, FlaskConical, Sparkles } from "lucide-react";
+import KartuKilat from "@/components/quest/KartuKilat";
+import PraktikumQuest from "@/components/quest/PraktikumQuest";
 import { IkonGoogle, IkonYoutube } from "@/components/quest/TipsBanner";
 import { ambilBekal, tautanCari, type Bekal } from "@/lib/questBekal";
+import { ambilTambahan, type Tambahan } from "@/lib/questPraktik";
 
 type Keadaan =
   | { tahap: "diam" }
@@ -39,14 +48,25 @@ export default function BekalQuest({
   awalBuka: boolean;
 }) {
   const [k, setK] = useState<Keadaan>({ tahap: "diam" });
-  const [buka, setBuka] = useState(awalBuka);
+  // Kartu "Kilat hari ini" di Beranda menautkan ke sini dengan #kilat.
+  const [buka, setBuka] = useState(
+    () => awalBuka || (typeof window !== "undefined" && window.location.hash === "#kilat"),
+  );
+  const [tambahan, setTambahan] = useState<Tambahan | null>(null);
 
   useEffect(() => {
     let batal = false;
     ambilBekal(slug, kode, () => {
       if (!batal) setK({ tahap: "menyusun" });
     }).then((bekal) => {
-      if (!batal) setK(bekal ? { tahap: "ada", bekal } : { tahap: "diam" });
+      if (batal) return;
+      setK(bekal ? { tahap: "ada", bekal } : { tahap: "diam" });
+      // Praktikum dan kartu kilat bergantung pada bekal yang sudah tersimpan.
+      if (bekal) {
+        void ambilTambahan(slug, kode).then((t) => {
+          if (!batal) setTambahan(t);
+        });
+      }
     });
     return () => {
       batal = true;
@@ -76,10 +96,13 @@ export default function BekalQuest({
   }
 
   const b = k.bekal;
+  const praktikum = tambahan?.praktikum ?? null;
   return (
+    <>
     <section
+      id="kilat"
       aria-label="Bekal dari Navika"
-      className="mt-4 overflow-hidden rounded-[20px] border border-violet-100 bg-white"
+      className="mt-4 scroll-mt-28 overflow-hidden rounded-[20px] border border-violet-100 bg-white"
     >
       <button
         type="button"
@@ -127,13 +150,20 @@ export default function BekalQuest({
             </div>
           )}
 
-          <div className="rounded-2xl bg-[#EEEAFE] px-3.5 py-3">
-            <p className="flex items-center gap-1.5 text-[12px] font-semibold text-violet-700">
-              <FlaskConical className="size-3.5" aria-hidden />
-              Coba sekarang, 15 sampai 30 menit
-            </p>
-            <p className="mt-1 text-[13.5px] leading-relaxed text-slate-800">{b.coba}</p>
-          </div>
+          {tambahan?.kilat && (
+            <KartuKilat slug={slug} kode={kode} istilah={b.istilah} awal={tambahan.kilat} />
+          )}
+
+          {/* Kalau praktikumnya ada, tantangan ini tampil di kartu Praktikum di bawah. */}
+          {!praktikum && (
+            <div className="rounded-2xl bg-[#EEEAFE] px-3.5 py-3">
+              <p className="flex items-center gap-1.5 text-[12px] font-semibold text-violet-700">
+                <FlaskConical className="size-3.5" aria-hidden />
+                Coba sekarang, 15 sampai 30 menit
+              </p>
+              <p className="mt-1 text-[13.5px] leading-relaxed text-slate-800">{b.coba}</p>
+            </div>
+          )}
 
           {b.cari.length > 0 && (
             <div>
@@ -178,5 +208,8 @@ export default function BekalQuest({
         </div>
       )}
     </section>
+
+    {praktikum && <PraktikumQuest slug={slug} kode={kode} awal={praktikum} />}
+    </>
   );
 }

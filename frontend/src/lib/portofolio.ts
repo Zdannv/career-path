@@ -8,6 +8,7 @@
  * teks dari perangkat pengguna sendiri. Alasannya di kepala 0054.
  */
 
+import type { PraktikumLulus } from "@/lib/questPraktik";
 import { supabase } from "@/lib/supabaseClient";
 import type { JenisGrup } from "@/lib/quest";
 import { tanggalDariWaktu } from "@/lib/tanggal";
@@ -98,7 +99,7 @@ export function kelompokkan(entri: EntriPortofolio[]): KelompokPortofolio[] {
  * atau pesan ke guru BK. Hanya entri yang punya tulisan: kegiatan tanpa
  * jawaban cukup disebut judulnya.
  */
-export function sebagaiTeks(p: Portofolio): string {
+export function sebagaiTeks(p: Portofolio, praktikum: PraktikumLulus[] = []): string {
   const baris: string[] = [];
   baris.push("PORTOFOLIO KESIAPAN KARIER", `Nama: ${p.nama}`);
   if (p.career_name) baris.push(`Profesi tujuan: ${p.career_name}`);
@@ -117,6 +118,15 @@ export function sebagaiTeks(p: Portofolio): string {
         baris.push(`- ${e.teks}${kapan}`);
         if (e.jawaban) baris.push(`  ${e.jawaban.replace(/\s*\n\s*/g, "\n  ")}`);
       }
+    }
+  }
+
+  if (praktikum.length > 0) {
+    baris.push("", "== PRAKTIKUM (LULUS REVIEW) ==");
+    for (const x of praktikum) {
+      baris.push("", `${x.jenis}: ${x.judul} (${tanggalDariWaktu(x.waktu)})`, `Tugas: ${x.tantangan}`);
+      baris.push(`  ${x.laporan.replace(/\s*\n\s*/g, "\n  ")}`);
+      if (x.tautan) baris.push(`  Hasil: ${x.tautan}`);
     }
   }
 

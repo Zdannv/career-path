@@ -59,18 +59,25 @@ export async function POST(request: Request) {
 
   const baris = data as { isi: unknown; konteks: KonteksBekal | null };
   const tersimpan = rapikanBekal(baris.isi);
-  if (tersimpan) return Response.json({ bekal: tersimpan });
   const konteks = baris.konteks;
+  // Database hanya mengirim konteks kalau bekalnya belum ada, atau bekal lama
+  // yang belum punya kriteria praktikum (0058) dan perlu disusun ulang sekali.
+  if (tersimpan && !konteks) return Response.json({ bekal: tersimpan });
   if (!konteks) return tolak(404, "Grup quest ini tidak punya bekal.");
 
   const kunci = env("GROQ_API_KEY");
   const admin = klienAdmin();
-  if (!kunci || !admin) return tolak(503, BELUM_SIAP);
+  if (!kunci || !admin) {
+    return tersimpan ? Response.json({ bekal: tersimpan }) : tolak(503, BELUM_SIAP);
+  }
 
   const hasil = await susunBekal(kunci, konteks, modelPilihan());
   if (!hasil.ok) {
     console.error("[quest/bekal] gagal menyusun:", hasil.galat);
-    return tolak(502, "Bekal belum bisa disusun. Coba lagi nanti.");
+    // Bekal lama tetap lebih baik daripada tidak ada bekal.
+    return tersimpan
+      ? Response.json({ bekal: tersimpan })
+      : tolak(502, "Bekal belum bisa disusun. Coba lagi nanti.");
   }
 
   // Kalau orang lain lebih dulu menyimpan, yang dikembalikan bekal miliknya:

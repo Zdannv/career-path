@@ -25,7 +25,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Flame, Lock, NotepadText } from "lucide-react";
+import { ArrowUpRight, ClipboardCheck, Flame, Lock, NotepadText } from "lucide-react";
 import { AppBottomNav, AppTopNav } from "@/components/explore/AppNav";
 import IkonGrup from "@/components/quest/IkonGrup";
 import TipsBanner from "@/components/quest/TipsBanner";
@@ -37,6 +37,7 @@ import {
   type QuestBeranda,
   type Streak,
 } from "@/lib/quest";
+import { reviewerSaya } from "@/lib/questPraktik";
 import { ROUTES, questGrupPath } from "@/lib/routes";
 
 function Kartu({ g }: { g: KartuGrup }) {
@@ -118,11 +119,12 @@ export function PitaStreak({ s }: { s: Streak }) {
           {menyala ? `${s.hari} hari beruntun` : "Mulai api beruntunmu"}
         </p>
         <p className="mt-0.5 text-[12.5px] text-slate-600">
+          {/* Sejak 0058 satu hari terhitung dari quest, kartu kilat, atau kiriman praktikum. */}
           {s.hari_ini
-            ? "Mantap, quest hari ini sudah beres. Lanjutkan besok!"
+            ? "Mantap, hari ini sudah terhitung. Lanjutkan besok!"
             : menyala
-              ? "Selesaikan 1 quest hari ini supaya apinya tidak padam."
-              : "Selesaikan 1 quest hari ini, lalu ulangi besok."}
+              ? "Selesaikan 1 quest atau 1 kartu kilat hari ini supaya apinya tidak padam."
+              : "Selesaikan 1 quest atau 1 kartu kilat hari ini, lalu ulangi besok."}
         </p>
       </div>
     </div>
@@ -134,11 +136,16 @@ export default function QuestView() {
   const [streak, setStreak] = useState<Streak | null>(null);
   const [muat, setMuat] = useState(true);
   const [galat, setGalat] = useState<string | null>(null);
+  // Hanya akun reviewer yang melihat pintu ke antrean praktikum (0058).
+  const [reviewer, setReviewer] = useState(false);
 
   useEffect(() => {
     let batal = false;
     void ambilStreak().then((s) => {
       if (!batal) setStreak(s);
+    });
+    void reviewerSaya().then((r) => {
+      if (!batal) setReviewer(r);
     });
     ambilBeranda()
       .then((d) => {
@@ -163,6 +170,19 @@ export default function QuestView() {
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-10 pt-6 sm:px-6 lg:max-w-5xl lg:px-8 lg:py-8">
         <h1 className="text-[30px] font-bold tracking-tight text-slate-900">Quest</h1>
         <p className="mt-1 text-[14px] text-slate-500">Apa yang perlu Kamu kerjakan minggu ini</p>
+
+        {reviewer && (
+          <Link
+            href={ROUTES.review}
+            className="mt-4 flex items-center gap-3 rounded-2xl border border-violet-200 bg-[#F6F3FF] px-4 py-3 transition-colors hover:bg-[#EEEAFE]"
+          >
+            <ClipboardCheck className="size-5 shrink-0 text-violet-700" aria-hidden />
+            <span className="min-w-0 flex-1 text-[13.5px] font-semibold text-slate-900">
+              Antrean review praktikum
+            </span>
+            <ArrowUpRight className="size-4 shrink-0 text-slate-500" aria-hidden />
+          </Link>
+        )}
 
         {galat && (
           <p className="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-[13px] text-rose-700">{galat}</p>

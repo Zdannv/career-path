@@ -30,6 +30,7 @@ import {
   type EntriPortofolio,
   type Portofolio,
 } from "@/lib/portofolio";
+import { ambilPraktikumLulus, tautanAman, type PraktikumLulus } from "@/lib/questPraktik";
 import { ROUTES } from "@/lib/routes";
 import { hariIniIso, tanggalDariWaktu, tanggalPanjang } from "@/lib/tanggal";
 
@@ -69,9 +70,14 @@ export default function PortofolioView() {
   const [muat, setMuat] = useState(true);
   const [galat, setGalat] = useState<string | null>(null);
   const [tersalin, setTersalin] = useState(false);
+  // Praktikum yang lulus review (0058). Kosong kalau belum ada atau migrasinya belum jalan.
+  const [praktikum, setPraktikum] = useState<PraktikumLulus[]>([]);
 
   useEffect(() => {
     let batal = false;
+    void ambilPraktikumLulus().then((p) => {
+      if (!batal) setPraktikum(p);
+    });
     ambilPortofolio()
       .then((d) => {
         if (!batal) setData(d);
@@ -95,7 +101,7 @@ export default function PortofolioView() {
   async function salin() {
     if (!data) return;
     try {
-      await navigator.clipboard.writeText(sebagaiTeks(data));
+      await navigator.clipboard.writeText(sebagaiTeks(data, praktikum));
       setGalat(null);
       setTersalin(true);
       window.setTimeout(() => setTersalin(false), 3000);
@@ -251,6 +257,52 @@ export default function PortofolioView() {
                     </div>
                   </section>
                 ))}
+
+                {praktikum.length > 0 && (
+                  <section className="mt-7">
+                    <h2 className="text-[17px] font-bold tracking-tight text-slate-900">
+                      Praktikum yang lulus review
+                    </h2>
+                    <p className="mt-1 text-[13px] leading-relaxed text-slate-500">
+                      Hasil kerja yang sudah diperiksa reviewer tim Navika terhadap kriterianya.
+                    </p>
+                    <div className="mt-3 space-y-3">
+                      {praktikum.map((x) => {
+                        const bukti = tautanAman(x.tautan);
+                        return (
+                          <article
+                            key={x.id}
+                            className="break-inside-avoid rounded-2xl border border-slate-200 bg-white p-4 shadow-sm print:shadow-none"
+                          >
+                            <p className="text-[12.5px] font-medium text-violet-600">
+                              {x.jenis} · lulus {tanggalDariWaktu(x.waktu)}
+                              {x.bintang ? ` · ${x.bintang} dari 5 bintang` : ""}
+                            </p>
+                            <h3 className="mt-0.5 text-[16px] font-semibold leading-snug text-slate-900">
+                              {x.judul}
+                            </h3>
+                            <p className="mt-2 text-[13px] leading-relaxed text-slate-500">
+                              Tugas: {x.tantangan}
+                            </p>
+                            <p className="mt-2 whitespace-pre-line text-[14px] leading-relaxed text-slate-800">
+                              {x.laporan}
+                            </p>
+                            {bukti && (
+                              <a
+                                href={bukti}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mt-2 inline-block break-all text-[13px] font-medium text-[#7033FF]"
+                              >
+                                {bukti}
+                              </a>
+                            )}
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
 
                 {data.badge.length > 0 && (
                   <section className="mt-7 break-inside-avoid">

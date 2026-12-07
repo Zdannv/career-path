@@ -40,6 +40,7 @@ import {
   Mail,
   RefreshCw,
   Timer,
+  Zap,
 } from "lucide-react";
 import { AppBottomNav, AppTopNav } from "@/components/explore/AppNav";
 import JourneyCard from "@/components/explore/JourneyCard";
@@ -58,7 +59,8 @@ import {
 } from "@/lib/peluang";
 import { ambilPortofolioRingkas, type Portofolio } from "@/lib/portofolio";
 import { AVATAR_BAWAAN, inisial } from "@/lib/profil";
-import { pesanGalat, rentangMenit, type JenisGrup } from "@/lib/quest";
+import { ambilStreak, pesanGalat, rentangMenit, type JenisGrup, type Streak } from "@/lib/quest";
+import { ambilKilatHarian, type KilatHarian } from "@/lib/questPraktik";
 import { ambilRoadmapState } from "@/lib/roadmapJourney";
 import { ROUTES, daftarBarisPath, questGrupPath } from "@/lib/routes";
 
@@ -72,6 +74,9 @@ type Data = {
   checkin: CheckinState | null;
   portofolio: Portofolio | null;
   email: EmailMingguan | null;
+  /** Saran kartu kilat (0058). NULL: profesi ini belum punya satu bekal pun. */
+  kilat: KilatHarian | null;
+  streak: Streak | null;
 };
 
 /** Sama dengan quest_group_kinds.label_id; quest_minggu_ini hanya mengirim kodenya. */
@@ -170,6 +175,39 @@ function QuestLain({ quests, total }: { quests: WeeklyQuest[]; total: number }) 
         </Link>
       )}
     </div>
+  );
+}
+
+/**
+ * Kilat hari ini: kegiatan satu menit yang masuk akal dilakukan tiap hari.
+ * Quest butuh 10-20 menit, jadi iramanya mingguan (pita pekan di atas);
+ * kartu kilat yang menjaga hari beruntun.
+ */
+function KartuKilatHarian({ k, streak }: { k: KilatHarian; streak: Streak | null }) {
+  const hari = streak?.hari ?? 0;
+  return (
+    <section className="flex items-center gap-3.5 rounded-2xl border border-amber-200 bg-amber-50/70 p-4">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-700">
+        <Zap className="size-5" aria-hidden />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[12px] font-semibold text-amber-800">
+          Kilat hari ini{hari > 0 ? ` · ${hari} hari beruntun` : ""}
+        </p>
+        <h2 className="mt-0.5 truncate text-[14.5px] font-bold text-slate-900">{k.judul}</h2>
+        <p className="mt-0.5 text-[12.5px] leading-snug text-slate-600">
+          {k.sudah_hari_ini
+            ? "Sudah tuntas hari ini. Boleh main lagi untuk mengingat."
+            : `Cocokkan ${k.n_istilah} istilah dalam 1 menit untuk menjaga hari beruntunmu.`}
+        </p>
+      </div>
+      <Link
+        href={`${questGrupPath(k.slug, k.kode)}#kilat`}
+        className="shrink-0 rounded-full bg-slate-900 px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-slate-700"
+      >
+        {k.sudah_hari_ini ? "Main lagi" : "Mulai"}
+      </Link>
+    </section>
   );
 }
 
@@ -399,7 +437,7 @@ export default function BerandaView() {
     const state = await getExploreState();
     if (!state) return null;
 
-    const [quests, roadmap, pekan, peluang, checkin, portofolio, email] = await Promise.all([
+    const [quests, roadmap, pekan, peluang, checkin, portofolio, email, kilat, streak] = await Promise.all([
       state.has_career ? getWeeklyQuests(3) : Promise.resolve([]),
       state.has_career ? ambilRoadmapState().catch(() => null) : Promise.resolve(null),
       ambilPekan(),
@@ -407,6 +445,8 @@ export default function BerandaView() {
       ambilCheckin().catch(() => null),
       state.has_career ? ambilPortofolioRingkas() : Promise.resolve(null),
       ambilEmailMingguan(),
+      state.has_career ? ambilKilatHarian() : Promise.resolve(null),
+      state.has_career ? ambilStreak().catch(() => null) : Promise.resolve(null),
     ]);
 
     return {
@@ -419,6 +459,8 @@ export default function BerandaView() {
       checkin,
       portofolio,
       email,
+      kilat,
+      streak,
     };
   }, []);
 
@@ -554,6 +596,8 @@ export default function BerandaView() {
                   )}
 
                   {data.pekan && <PitaPekan p={data.pekan} />}
+
+                  {data.kilat && <KartuKilatHarian k={data.kilat} streak={data.streak} />}
 
                   {s.career_name && (
                     <JourneyCard
