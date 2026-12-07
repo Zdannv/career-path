@@ -91,14 +91,34 @@ pekan ini tidak dikembalikan lagi oleh database.
 
 Sekali sepekan, **Senin pukul 07.00 WIB** (= Senin 00.00 UTC). Pilih salah satu.
 
-**Vercel Cron.** Tambahkan `vercel.json` di folder `frontend`:
+**Vercel Cron (sudah terpasang).** Jadwalnya ada di `frontend/vercel.json`:
 
 ```json
-{ "crons": [{ "path": "/api/ringkasan-mingguan", "schedule": "0 0 * * 1" }] }
+{
+  "crons": [
+    { "path": "/api/ringkasan-mingguan", "schedule": "0 0 * * 1" },
+    { "path": "/api/ringkasan-mingguan", "schedule": "0 2 * * 1" }
+  ]
+}
 ```
 
+Jamnya selalu UTC: baris pertama Senin 07.00 WIB, baris kedua Senin 09.00 WIB.
+Baris kedua adalah panggilan susulan untuk penerima ke-41 dan seterusnya, yang
+gagal, dan yang tersangkut; orang yang sudah terkirim tidak dikirimi lagi.
+
 Vercel memanggilnya dengan `GET` dan otomatis menyertakan
-`Authorization: Bearer $CRON_SECRET` kalau variabel itu ada di proyek.
+`Authorization: Bearer $CRON_SECRET` kalau variabel itu ada di proyek. Yang
+perlu diingat:
+
+- Jadwal hanya jalan di deployment **produksi**, bukan preview.
+- `CRON_SECRET` dibaca saat build. Setelah mengisi atau menggantinya di
+  Vercel, deploy ulang dulu.
+- Di paket Hobby jamnya tidak tepat: `0 0 * * 1` berangkat kapan saja antara
+  07.00 dan 07.59 WIB. Hobby juga menolak deploy kalau ada jadwal yang jalan
+  lebih dari sekali sehari, jadi jangan diganti ke "tiap 10 menit" di paket itu.
+- Vercel tidak mengulang panggilan yang gagal dan sesekali bisa melewatkannya.
+  Itu sebabnya ada baris kedua.
+- Berkasnya harus di Root Directory proyek Vercel. Di repo ini itu `frontend`.
 
 **GitHub Actions.** Simpan `CRON_SECRET` sebagai secret repositori, lalu:
 
@@ -117,10 +137,11 @@ jobs:
 
 **Supabase pg_cron + pg_net** juga bisa, dengan memanggil alamat yang sama.
 
-Satu panggilan mengirim paling banyak 40 email. Kalau jawabannya
-`"sisa": true`, masih ada penerima lain: panggil lagi, atau jadwalkan beberapa
-kali di Senin pagi (misalnya tiap 10 menit selama satu jam). Aman, karena
-tidak ada yang dikirimi dua kali.
+Satu panggilan mengirim paling banyak 40 email, jadi dua baris jadwal di atas
+cukup untuk sekitar 80 pelanggan sepekan. Kalau jawabannya `"sisa": true`,
+masih ada penerima lain: panggil lagi dengan tangan, atau tambah baris jadwal
+(`0 3 * * 1`, `0 4 * * 1`, dan seterusnya; di paket Pro boleh tiap beberapa
+menit). Aman, karena tidak ada yang dikirimi dua kali.
 
 ## Memantau
 
