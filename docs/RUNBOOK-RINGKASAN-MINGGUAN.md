@@ -148,8 +148,11 @@ dipasang lagi.
 
 ## Yang perlu diputuskan tim
 
-- **Kebijakan Privasi** belum menyebut email ini maupun Resend sebagai pihak
-  yang memproses alamat email. Tambahkan sebelum fitur ini diumumkan.
+- **Kebijakan Privasi** sudah menyebut email ini dan Resend sebagai
+  pengirimnya (`frontend/src/app/kebijakan-privasi/page.tsx`). Dua hal yang
+  masih harus dijaga tangan: tanggal "Berlaku sejak" harus sama dengan tanggal
+  halaman itu benar-benar terbit, dan kalau penyedia emailnya diganti, nama di
+  bagian "Dengan siapa data dibagikan" ikut diganti.
 - **WhatsApp** belum dibuat. Butuh akun WhatsApp Business API dan templat pesan
   yang disetujui Meta; alur persetujuan dan antreannya bisa memakai tabel yang
   sama.
