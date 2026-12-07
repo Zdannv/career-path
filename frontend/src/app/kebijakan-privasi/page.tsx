@@ -27,6 +27,11 @@ export const metadata: Metadata = {
  * MANUSIA dari tim Navika. Laporan dan tautannya TIDAK dikirim ke model
  * bahasa. Reviewer tidak melihat nama atau email pengirim; kalau itu berubah,
  * bagian 2 dan 4 wajib diperbarui dulu.
+ *
+ * Desember 2026 (0060): praktikum yang lulus mendapat sertifikat dengan
+ * halaman verifikasi PUBLIK (/sertifikat/<kode>, tanpa login) yang memuat
+ * nama pemilik. Kalau yang tampil di halaman itu bertambah, bagian 2 dan 4
+ * wajib diperbarui dulu.
  */
 const BAGIAN: BagianLegal[] = [
   {
@@ -80,6 +85,10 @@ const BAGIAN: BagianLegal[] = [
             beserta keputusan dan catatan reviewer. Juga hari ketika Kamu menuntaskan kartu kilat.
           </li>
           <li>
+            <strong>Sertifikat praktikum:</strong> untuk tiap praktikum yang lulus, sebuah kode
+            sertifikat, tanggal terbit, serta nama profesi dan judul praktikumnya.
+          </li>
+          <li>
             <strong>Tenggat dan check-in:</strong> peluang yang Kamu simpan, tenggat yang Kamu
             catat sendiri, serta jawaban dan catatan yang Kamu isi saat check-in semester.
           </li>
@@ -131,6 +140,10 @@ const BAGIAN: BagianLegal[] = [
           Memeriksa praktikum yang Kamu kirim. Pemeriksanya reviewer dari tim Navika, yaitu orang,
           bukan AI. Praktikum yang lulus masuk ke portofoliomu.
         </li>
+        <li>
+          Menerbitkan sertifikat untuk praktikum yang lulus, dan menyediakan halaman tempat orang
+          yang Kamu beri tautannya bisa memeriksa keasliannya.
+        </li>
         <li>Membalas pertanyaan dan menindaklanjuti laporan yang Kamu kirim.</li>
         <li>
           Memahami cara Navika dipakai secara keseluruhan agar fitur dan perhitungannya bisa
@@ -181,6 +194,15 @@ const BAGIAN: BagianLegal[] = [
           jangan menuliskannya di laporan. Kalau tautanmu membuka berkas di layanan lain, misalnya
           Google Drive, apa yang terlihat di sana mengikuti pengaturan berbagi yang Kamu pilih.
           Laporan praktikum tidak dikirim ke model bahasa.
+        </p>
+        <p>
+          Tiap sertifikat praktikum punya halaman verifikasi dengan alamat yang memuat kode
+          acaknya. Halaman itu bisa dibuka tanpa login oleh siapa pun yang memegang alamatnya, dan
+          menampilkan namamu (nama di Profil, atau nama akun kalau Profil kosong), profesi, judul
+          dan tugas praktikum, kriteria yang dipenuhi, dan tanggal terbit. Laporan, tautan hasil,
+          catatan reviewer, dan alamat emailmu tidak ditampilkan. Kami tidak memuat halaman itu
+          di daftar mana pun dan memintanya tidak diindeks mesin pencari, jadi orang lain
+          sampai ke sana hanya kalau Kamu membagikan alamat atau kodenya.
         </p>
         <p>
           Sebagian penyedia tersebut dapat menyimpan data di server luar Indonesia. Kami memilih

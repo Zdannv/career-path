@@ -12,7 +12,8 @@
  * laporan dan (kalau ada) tautan hasilnya. Yang memeriksa adalah reviewer dari
  * tim Navika, bukan model bahasa: statusnya "Menunggu review" sampai reviewer
  * memutuskan lulus atau meminta revisi dengan catatan. Yang direvisi boleh
- * dikirim ulang.
+ * dikirim ulang. Yang lulus mendapat sertifikat (0060) yang tautannya tampil
+ * di sini.
  *
  * Boleh dikirim atau belum diputuskan database (`bisa`, `alasan`). Kirimannya
  * dipegang layar grup, bukan kartu ini, karena penanda alur di atas halaman
@@ -24,7 +25,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, ClipboardCheck, ExternalLink, Loader2, Lock, Star, X } from "lucide-react";
+import { Award, Check, ClipboardCheck, ExternalLink, Loader2, Lock, Star, X } from "lucide-react";
 import { JudulLangkah } from "@/components/quest/AlurGrup";
 import { pesanGalat } from "@/lib/quest";
 import {
@@ -38,7 +39,7 @@ import {
   type Praktikum,
   type StatusPraktikum,
 } from "@/lib/questPraktik";
-import { ROUTES } from "@/lib/routes";
+import { ROUTES, sertifikatPath } from "@/lib/routes";
 
 const kunciDraf = (slug: string, kode: string) => `navika.praktikum.${slug}.${kode}`;
 
@@ -111,7 +112,7 @@ function Kriteria({ p, k }: { p: Praktikum; k: KirimanPraktikum | null }) {
 
 /**
  * Apa yang terjadi setelah praktikum dikirim, dan sudah sampai mana:
- * kirim, direview tim Navika, lalu lulus.
+ * kirim, direview tim Navika, lalu lulus dan mendapat sertifikat.
  */
 function Jejak({ status }: { status: StatusPraktikum | null }) {
   type Titik = { teks: string; rupa: "selesai" | "kini" | "tunggu" | "revisi" | "nanti" };
@@ -121,7 +122,7 @@ function Jejak({ status }: { status: StatusPraktikum | null }) {
       teks: status === "REVISI" ? "Diminta revisi" : "Direview tim Navika",
       rupa: status === "MENUNGGU" ? "tunggu" : status === "REVISI" ? "revisi" : status === "LULUS" ? "selesai" : "nanti",
     },
-    { teks: "Lulus", rupa: status === "LULUS" ? "selesai" : "nanti" },
+    { teks: "Sertifikat", rupa: status === "LULUS" ? "selesai" : "nanti" },
   ];
   const bulat: Record<Titik["rupa"], string> = {
     selesai: "bg-emerald-500 text-white",
@@ -262,7 +263,7 @@ export default function PraktikumQuest({
               Praktikum
             </p>
             <p className="text-[12px] text-slate-500">
-              +{praktikum.xp} XP setelah lulus review dari tim Navika
+              +{praktikum.xp} XP dan sertifikat setelah lulus review tim Navika
             </p>
           </div>
           {terkunci ? (
@@ -356,12 +357,20 @@ export default function PraktikumQuest({
                     {kiriman.ulasan.catatan}
                   </p>
                 )}
-                <Link
-                  href={ROUTES.portofolio}
-                  className="mt-2 inline-block text-[13px] font-semibold text-[#7033FF]"
-                >
-                  Lihat di Portofolio
-                </Link>
+                <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  {kiriman?.sertifikat && (
+                    <Link
+                      href={sertifikatPath(kiriman.sertifikat)}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#7033FF] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-violet-700"
+                    >
+                      <Award className="size-4" aria-hidden />
+                      Lihat sertifikat
+                    </Link>
+                  )}
+                  <Link href={ROUTES.portofolio} className="text-[13px] font-semibold text-[#7033FF]">
+                    Lihat di Portofolio
+                  </Link>
+                </div>
               </div>
             )}
 

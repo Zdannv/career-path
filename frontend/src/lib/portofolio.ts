@@ -9,6 +9,8 @@
  */
 
 import type { PraktikumLulus } from "@/lib/questPraktik";
+import { sertifikatPath } from "@/lib/routes";
+import { siteUrl } from "@/lib/siteUrl";
 import { supabase } from "@/lib/supabaseClient";
 import type { JenisGrup } from "@/lib/quest";
 import { tanggalDariWaktu } from "@/lib/tanggal";
@@ -127,6 +129,7 @@ export function sebagaiTeks(p: Portofolio, praktikum: PraktikumLulus[] = []): st
       baris.push("", `${x.jenis}: ${x.judul} (${tanggalDariWaktu(x.waktu)})`, `Tugas: ${x.tantangan}`);
       baris.push(`  ${x.laporan.replace(/\s*\n\s*/g, "\n  ")}`);
       if (x.tautan) baris.push(`  Hasil: ${x.tautan}`);
+      if (x.sertifikat) baris.push(`  Sertifikat: ${siteUrl(sertifikatPath(x.sertifikat))}`);
     }
   }
 

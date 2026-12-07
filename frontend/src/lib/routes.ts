@@ -24,6 +24,9 @@ export const ROUTES = {
   feedback: "/feedback",
   // Tujuan tautan "berhenti berlangganan" di email mingguan; dibuka tanpa login.
   berhentiEmail: "/berhenti-email",
+  // Cek kode sertifikat praktikum (0060). Halaman tiap sertifikat ada di
+  // bawahnya dan dibuka tanpa login: kodenya sendiri yang jadi izinnya.
+  sertifikat: "/sertifikat",
 
   // alur yang harus diselesaikan
   onboarding: "/onboarding",
@@ -60,6 +63,10 @@ export const daftarBarisPath = (slug: string) => `/explore/daftar/${slug}`;
 export const questGrupPath = (jenis: string, kode: string) =>
   `${ROUTES.quest}/${jenis}/${encodeURIComponent(kode)}`;
 
+/** Halaman verifikasi satu sertifikat praktikum. */
+export const sertifikatPath = (kode: string) =>
+  `${ROUTES.sertifikat}/${encodeURIComponent(kode)}`;
+
 /**
  * Tujuan setelah onboarding selesai, dan setelah login bagi yang sudah
  * onboarding. Dulu "/student" (CareerPath AI lama), lalu "/dashboard" yang
@@ -89,6 +96,8 @@ export const CHROMELESS_ROUTES: string[] = [
   ROUTES.onboarding,
   ROUTES.careerDna,
   ROUTES.berhentiEmail,
+  // Halaman sertifikat dibuka orang luar dan dicetak: tanpa menu aplikasi.
+  ROUTES.sertifikat,
 ];
 
 /**

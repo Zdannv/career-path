@@ -5,7 +5,8 @@
  *   kirimPraktikum(...)             kirim atau kirim ulang hasil praktikum
  *   selesaikanKilat(...)            periksa jawaban kartu kilat di server
  *   ambilKilatHarian()              saran kartu kilat untuk Beranda
- *   ambilPraktikumLulus()           praktikum lulus review, untuk Portofolio
+ *   ambilPraktikumLulus()           praktikum lulus review dan kode sertifikatnya,
+ *                                   untuk Portofolio
  *
  *   reviewerSaya()                  apakah akun ini reviewer
  *   ambilAntrean(status)            kiriman untuk diperiksa
@@ -18,6 +19,7 @@
  * mengembalikan null atau daftar kosong dan layar tampil seperti sebelumnya.
  */
 
+import { ambilSertifikatSaya } from "@/lib/sertifikat";
 import { supabase } from "@/lib/supabaseClient";
 
 export const MIN_LAPORAN = 50;
@@ -42,6 +44,8 @@ export type KirimanPraktikum = {
   ulasan: UlasanPraktikum | null;
   dikirim_at: string;
   diulas_at: string | null;
+  /** Kode sertifikat; terisi setelah lulus review (0060). */
+  sertifikat?: string | null;
 };
 
 export type Praktikum = {
@@ -162,12 +166,21 @@ export type PraktikumLulus = {
   bintang: number | null;
   catatan: string | null;
   waktu: string;
+  /** Kode sertifikatnya (0060). NULL kalau belum ada. */
+  sertifikat: string | null;
 };
 
 export async function ambilPraktikumLulus(): Promise<PraktikumLulus[]> {
-  const { data, error } = await supabase.rpc("portofolio_praktikum");
+  const [{ data, error }, sertifikat] = await Promise.all([
+    supabase.rpc("portofolio_praktikum"),
+    ambilSertifikatSaya(),
+  ]);
   if (error) return [];
-  return (data as PraktikumLulus[]) ?? [];
+  const kode = new Map(sertifikat.map((s) => [s.praktikum_id, s.kode]));
+  return ((data as Omit<PraktikumLulus, "sertifikat">[]) ?? []).map((x) => ({
+    ...x,
+    sertifikat: kode.get(x.id) ?? null,
+  }));
 }
 
 // ── reviewer ───────────────────────────────────────────────────────────────

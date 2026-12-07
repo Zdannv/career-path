@@ -31,7 +31,8 @@ import {
   type Portofolio,
 } from "@/lib/portofolio";
 import { ambilPraktikumLulus, tautanAman, type PraktikumLulus } from "@/lib/questPraktik";
-import { ROUTES } from "@/lib/routes";
+import { ROUTES, sertifikatPath } from "@/lib/routes";
+import { siteUrl } from "@/lib/siteUrl";
 import { hariIniIso, tanggalDariWaktu, tanggalPanjang } from "@/lib/tanggal";
 
 function Angka({ nilai, label }: { nilai: string; label: string }) {
@@ -296,6 +297,18 @@ export default function PortofolioView() {
                               >
                                 {bukti}
                               </a>
+                            )}
+                            {/* Alamatnya ditulis utuh supaya tetap terbaca di versi cetak. */}
+                            {x.sertifikat && (
+                              <p className="mt-2 text-[12.5px] leading-snug text-slate-500">
+                                Sertifikat:{" "}
+                                <Link
+                                  href={sertifikatPath(x.sertifikat)}
+                                  className="break-all font-medium text-[#7033FF]"
+                                >
+                                  {siteUrl(sertifikatPath(x.sertifikat)).replace(/^https?:\/\//, "")}
+                                </Link>
+                              </p>
                             )}
                           </article>
                         );

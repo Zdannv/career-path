@@ -43,6 +43,33 @@ order by r.created_at;
 Keputusan tidak bisa diubah dari layar. Yang sudah lulus tidak bisa dikirim
 ulang.
 
+## Sertifikat
+
+Meluluskan sebuah praktikum otomatis menerbitkan sertifikatnya (migrasi 0060);
+reviewer tidak perlu melakukan apa pun. Pengguna melihat tombol "Lihat
+sertifikat" di kartu praktikumnya dan tautannya di Portofolio.
+
+Tiap sertifikat punya kode `NVK-XXXX-XXXX-XXXX-XXXX` dan halaman
+`/sertifikat/<kode>` yang bisa dibuka tanpa login oleh siapa pun yang memegang
+tautannya. Halaman itu menampilkan nama pemilik, profesi, judul dan tugas
+praktikum, kriteria, dan tanggal terbit; laporan dan tautan hasil tidak ikut.
+Kode bisa dicek manual di `/sertifikat`. Karena meluluskan berarti menerbitkan
+sertifikat atas nama Navika, luluskan hanya kalau semua kriteria benar-benar
+terpenuhi.
+
+Mencari sertifikat dari kodenya, atau melihat semuanya:
+
+```sql
+select * from public.sertifikat_publik('NVK-XXXX-XXXX-XXXX-XXXX');
+
+select s.kode, s.profesi, s.jenis, s.judul, s.terbit_at
+from public.quest_sertifikat s order by s.terbit_at desc;
+```
+
+Mencabut sertifikat yang terbit karena keliru meluluskan: belum ada layarnya.
+Menghapus barisnya di `quest_sertifikat` membuat halamannya menjawab "tidak
+ditemukan"; kiriman praktikumnya sendiri tetap berstatus lulus.
+
 ## Yang dilihat reviewer
 
 Profesi, grup quest, tugas, kriteria, laporan, tautan, dan nomor percobaan.
