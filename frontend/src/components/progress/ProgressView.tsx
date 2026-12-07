@@ -14,12 +14,15 @@
  * Sejak usability test November 2026: statistik ketiga "Hari Beruntun"
  * (quest_streak, 0051), dan ajakan "Langkah berikutnya" ke Quest supaya
  * layar ini tidak jadi jalan buntu.
+ *
+ * Baris "Portofolio" (0054) ada di sini karena portofolio adalah bentuk lain
+ * dari progres yang sama: bukan berapa quest yang selesai, tetapi apa isinya.
  */
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronRight, Info } from "lucide-react";
+import { ArrowRight, ChevronRight, FileText, Info } from "lucide-react";
 import { AppBottomNav, AppTopNav } from "@/components/explore/AppNav";
 import HeroProgress from "@/components/progress/HeroProgress";
 import { ambilProgress, type ProgressState } from "@/lib/progress";
@@ -183,9 +186,29 @@ export default function ProgressView() {
             </div>
 
             <div>
+              {data.has_career && (
+                <Link
+                  href={ROUTES.portofolio}
+                  className="mt-7 flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:bg-slate-50 lg:mt-5"
+                >
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-600">
+                    <FileText className="size-5" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-semibold text-slate-900">Portofolio</span>
+                    <span className="mt-0.5 block text-[13px] leading-snug text-slate-500">
+                      Jawaban quest-mu dalam satu dokumen yang bisa dicetak atau disalin ke CV
+                    </span>
+                  </span>
+                  <ChevronRight className="size-5 shrink-0 text-slate-400" aria-hidden />
+                </Link>
+              )}
+
               <Link
                 href={ROUTES.pencapaian}
-                className="mt-7 lg:mt-5 flex items-center justify-between gap-3 rounded-xl py-1 transition-colors hover:bg-slate-50"
+                className={`mt-7 flex items-center justify-between gap-3 rounded-xl py-1 transition-colors hover:bg-slate-50 ${
+                  data.has_career ? "" : "lg:mt-5"
+                }`}
               >
                 <h2 className="text-[17px] font-bold tracking-tight text-slate-900">
                   Pencapaian Terbaru

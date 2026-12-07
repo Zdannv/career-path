@@ -22,12 +22,19 @@ export const ROUTES = {
   kebijakanPrivasi: "/kebijakan-privasi",
   bantuan: "/bantuan",
   feedback: "/feedback",
+  // Tujuan tautan "berhenti berlangganan" di email mingguan; dibuka tanpa login.
+  berhentiEmail: "/berhenti-email",
 
   // alur yang harus diselesaikan
   onboarding: "/onboarding",
   careerDna: "/career-dna",
 
   // layar aplikasi
+  beranda: "/beranda",
+  // Peluang dan Check-in dibuka dari Beranda, jadi keduanya berada di bawahnya:
+  // tab Beranda tetap menyala, sama seperti Pencapaian di bawah Progress.
+  peluang: "/beranda/peluang",
+  checkIn: "/beranda/check-in",
   explore: "/explore",
   exploreCari: "/explore/cari",
   roadmap: "/roadmap",
@@ -35,6 +42,7 @@ export const ROUTES = {
   quest: "/quest",
   progress: "/progress",
   pencapaian: "/progress/pencapaian",
+  portofolio: "/progress/portofolio",
   careerInsights: "/career-insights",
   profil: "/profile",
 } as const;
@@ -52,9 +60,15 @@ export const questGrupPath = (jenis: string, kode: string) =>
 /**
  * Tujuan setelah onboarding selesai, dan setelah login bagi yang sudah
  * onboarding. Dulu "/student" (CareerPath AI lama), lalu "/dashboard" yang
- * tidak pernah ada. Sekarang Explore, layar utama aplikasi.
+ * tidak pernah ada, lalu Explore.
+ *
+ * Sekarang Beranda. Usability test November 2026: aplikasinya terasa sekali
+ * pakai, karena pengguna yang kembali mendarat di Explore -- layar untuk
+ * mencari profesi, pekerjaan yang sudah ia selesaikan. Beranda menjawab
+ * "apa langkah saya berikutnya", dan untuk yang belum memilih profesi langkah
+ * itu memang Career Discovery, jadi pengguna baru tidak kehilangan pintunya.
  */
-export const HOME_AFTER_ONBOARDING: string = ROUTES.explore;
+export const HOME_AFTER_ONBOARDING: string = ROUTES.beranda;
 
 /**
  * Rute yang menyembunyikan navigasi aplikasi sepenuhnya.
@@ -71,6 +85,7 @@ export const CHROMELESS_ROUTES: string[] = [
   ROUTES.resetSandi,
   ROUTES.onboarding,
   ROUTES.careerDna,
+  ROUTES.berhentiEmail,
 ];
 
 /**
@@ -81,6 +96,7 @@ export const CHROMELESS_ROUTES: string[] = [
 export const APP_SHELL_ROUTES: string[] = [
   // Profil membawa bar atasnya sendiri dan tidak punya bar bawah.
   ROUTES.profil,
+  ROUTES.beranda,
   ROUTES.explore,
   ROUTES.roadmap,
   ROUTES.journey,

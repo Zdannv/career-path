@@ -44,7 +44,7 @@ import {
   cocok,
 } from "@/lib/routes";
 
-/** Isi grup "Platform" di menu ponsel. Dashboard adalah Explore. */
+/** Isi grup "Platform" di menu ponsel. Dashboard adalah Beranda. */
 const MENU_PLATFORM: { label: string; href: string; icon: LucideIcon }[] = [
   { label: "Dashboard", href: HOME_AFTER_ONBOARDING, icon: LayoutDashboard },
   { label: "Journey", href: ROUTES.journey, icon: Map },

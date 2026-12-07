@@ -10,8 +10,13 @@ export const metadata: Metadata = {
 
 /**
  * Isi mengikuti data yang benar-benar disimpan aplikasi (profil, pendidikan,
- * Career DNA, progres, avatar di Storage, tabel feedback). Kalau ada data
- * baru yang dikumpulkan, bagian 2 dan 4 wajib diperbarui.
+ * Career DNA, progres dan jawaban quest, tenggat, check-in, preferensi email,
+ * avatar di Storage, tabel feedback). Kalau ada data baru yang dikumpulkan,
+ * bagian 2 dan 4 wajib diperbarui.
+ *
+ * Desember 2026: ditambah tenggat (0053), check-in (0055), dan ringkasan
+ * mingguan lewat email beserta Resend sebagai pengirimnya (0056). Kalau
+ * penyedia emailnya diganti, nama di bagian 4 ikut diganti.
  */
 const BAGIAN: BagianLegal[] = [
   {
@@ -57,7 +62,16 @@ const BAGIAN: BagianLegal[] = [
           </li>
           <li>
             <strong>Data aktivitas:</strong> profesi yang Kamu simpan atau pilih, jalur pendidikan,
-            progres roadmap dan journey, quest yang diselesaikan, XP, badge, dan notifikasi.
+            progres roadmap dan journey, quest yang diselesaikan beserta jawaban yang Kamu tulis,
+            XP, badge, dan notifikasi.
+          </li>
+          <li>
+            <strong>Tenggat dan check-in:</strong> peluang yang Kamu simpan, tenggat yang Kamu
+            catat sendiri, serta jawaban dan catatan yang Kamu isi saat check-in semester.
+          </li>
+          <li>
+            <strong>Preferensi email:</strong> pilihanmu untuk menerima ringkasan mingguan, kapan
+            Kamu menyalakannya, dan catatan apakah email tiap pekannya terkirim.
           </li>
           <li>
             <strong>Masukan:</strong> isi pesan, penilaian, dan email yang Kamu kirim lewat halaman
@@ -84,7 +98,16 @@ const BAGIAN: BagianLegal[] = [
           Menghitung kecocokanmu dengan setiap profesi dan menyusun rekomendasi, roadmap, serta
           quest yang sesuai dengan latar pendidikanmu.
         </li>
-        <li>Menampilkan progres, level, dan pencapaianmu.</li>
+        <li>
+          Menampilkan progres, level, dan pencapaianmu, mengingatkan tenggat yang Kamu simpan,
+          serta menyusun portofolio dari jawaban quest-mu. Portofolio hanya bisa dibuka dari
+          akunmu sendiri; kami tidak menerbitkannya.
+        </li>
+        <li>
+          Mengirim ringkasan mingguan lewat email, <strong>hanya kalau Kamu menyalakannya</strong>.
+          Isinya langkah berikutnya, tenggat terdekat, dan ajakan check-in. Bawaannya mati, dan
+          Kamu bisa mematikannya lagi kapan saja.
+        </li>
         <li>Membalas pertanyaan dan menindaklanjuti laporan yang Kamu kirim.</li>
         <li>
           Memahami cara Navika dipakai secara keseluruhan agar fitur dan perhitungannya bisa
@@ -111,6 +134,11 @@ const BAGIAN: BagianLegal[] = [
           </li>
           <li>
             <strong>Penyedia hosting aplikasi:</strong> menjalankan situs Navika.
+          </li>
+          <li>
+            <strong>Resend:</strong> mengirim email ringkasan mingguan. Yang diteruskan hanya
+            alamat emailmu dan isi email itu sendiri (nama depan, profesi yang Kamu tuju, quest
+            berikutnya, dan judul tenggatmu), dan hanya kalau Kamu menyalakan ringkasan mingguan.
           </li>
           <li>
             <strong>Layanan analitik:</strong> mencatat kunjungan halaman untuk memahami pemakaian
@@ -159,6 +187,10 @@ const BAGIAN: BagianLegal[] = [
           <li>Melihat dan memperbarui data profil serta pendidikan lewat halaman Profil.</li>
           <li>Meminta salinan data pribadi yang kami simpan tentangmu.</li>
           <li>Meminta koreksi atas data yang tidak bisa Kamu ubah sendiri.</li>
+          <li>
+            Berhenti menerima ringkasan mingguan kapan saja, lewat halaman Profil di tab
+            Notifikasi atau tautan berhenti di kaki setiap email, tanpa perlu masuk ke akun.
+          </li>
           <li>Menarik persetujuan dan meminta penghapusan akun beserta seluruh datanya.</li>
         </ul>
         <p>
@@ -190,7 +222,7 @@ export default function Page() {
     <DokumenLegal
       judul="Kebijakan Privasi"
       ringkas="Data apa saja yang Navika kumpulkan, untuk apa dipakai, berapa lama disimpan, dan bagaimana cara menghapusnya."
-      berlaku="21 Oktober 2026"
+      berlaku="7 Desember 2026"
       bagian={BAGIAN}
     />
   );

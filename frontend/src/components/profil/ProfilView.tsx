@@ -8,6 +8,11 @@
  * hidup kalau ada yang benar-benar berubah — tombol yang selalu bisa ditekan
  * membuat orang menekannya untuk memastikan, padahal tidak ada yang tersimpan.
  *
+ * Tab Notifikasi juga memuat sakelar ringkasan mingguan lewat email (0056),
+ * dan tab Pendidikan menaut ke Check-in semester (0055): keduanya ditambahkan
+ * setelah usability test November 2026 menemukan aplikasinya terasa sekali
+ * pakai.
+ *
  * Jenjang dan jurusan sengaja tidak bisa diubah di sini: keduanya menentukan
  * seluruh roadmap, dan menggantinya di tengah jalan bukan urusan layar profil.
  * Keduanya tetap ditampilkan, tapi redup — pengguna perlu tahu apa yang
@@ -20,11 +25,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
+  ArrowRight,
   Box,
   CircleCheck,
   Layers,
   Loader2,
   LogOut,
+  Mail,
   Medal,
   NotepadText,
   type LucideIcon,
@@ -45,6 +52,7 @@ import {
   type Notifikasi,
   type ProfilState,
 } from "@/lib/profil";
+import { ambilEmailMingguan, aturEmailMingguan, type EmailMingguan } from "@/lib/emailMingguan";
 import { ROUTES } from "@/lib/routes";
 import { supabase } from "@/lib/supabaseClient";
 
@@ -61,8 +69,11 @@ function Label({ judul, catatan }: { judul: string; catatan: string }) {
   );
 }
 
-/** Kotak isian dengan label kecil di dalamnya, seperti di desain tab Pendidikan. */
-function Kotak({
+/**
+ * Kotak isian dengan label kecil di dalamnya, seperti di desain tab Pendidikan.
+ * Diekspor karena langkah "posisi studi" di Check-in memakai isian yang sama.
+ */
+export function Kotak({
   label,
   kunci = false,
   children,
@@ -123,6 +134,9 @@ export default function ProfilView() {
   // tab Notifikasi
   const [notif, setNotif] = useState<Notifikasi[]>([]);
   const [notifSiap, setNotifSiap] = useState(false);
+  // NULL: 0056 belum dijalankan, sakelarnya tidak ditampilkan.
+  const [email, setEmail] = useState<EmailMingguan | null>(null);
+  const [emailSibuk, setEmailSibuk] = useState(false);
 
   const pasang = useCallback((p: ProfilState) => {
     setData(p);
@@ -146,10 +160,27 @@ export default function ProfilView() {
       .finally(() => {
         if (!batal) setMuat(false);
       });
+    void ambilEmailMingguan().then((e) => {
+      if (!batal) setEmail(e);
+    });
     return () => {
       batal = true;
     };
   }, [pasang]);
+
+  async function gantiEmail() {
+    if (!email || emailSibuk) return;
+    setEmailSibuk(true);
+    setGalat(null);
+    try {
+      const aktif = await aturEmailMingguan(!email.aktif);
+      setEmail({ ...email, aktif });
+    } catch (err) {
+      setGalat(pesanGalat(err));
+    } finally {
+      setEmailSibuk(false);
+    }
+  }
 
   // Notifikasi diambil saat tabnya dibuka, lalu langsung ditandai terbaca —
   // lencana angka di tab itu berarti "ada yang belum kamu lihat", dan begitu
@@ -485,9 +516,56 @@ export default function ProfilView() {
                 ? "Jenjang, jurusan, dan status lulus menentukan seluruh roadmap, jadi ketiganya tidak bisa diubah dari sini."
                 : "Jenjang dan jurusan menentukan seluruh roadmap, jadi keduanya tidak bisa diubah dari sini."}
             </p>
+
+            <Link
+              href={ROUTES.checkIn}
+              className="flex items-center justify-between gap-3 rounded-2xl bg-[#FAFAFA] px-4 py-3.5 transition-colors hover:bg-slate-100"
+            >
+              <span className="min-w-0">
+                <span className="block text-[14.5px] font-semibold text-slate-900">Check-in semester</span>
+                <span className="mt-0.5 block text-[13px] leading-snug text-slate-500">
+                  Perbarui posisi studi sekaligus cek lagi tujuanmu, dan lihat riwayatnya
+                </span>
+              </span>
+              <ArrowRight className="size-4 shrink-0 text-slate-400" aria-hidden />
+            </Link>
           </section>
         ) : (
           <section className="mt-5">
+            {email?.email && (
+              <div className="mb-4 flex items-start gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-blue-100 text-blue-600">
+                  <Mail className="size-4" aria-hidden />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3 id="label-email-mingguan" className="text-[15px] font-semibold text-slate-900">
+                    Ringkasan mingguan lewat email
+                  </h3>
+                  <p className="mt-1 text-[13.5px] leading-relaxed text-slate-500">
+                    Satu email tiap Senin ke <span className="break-all text-slate-700">{email.email}</span>:
+                    langkah berikutnya dan tenggat terdekat.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={email.aktif}
+                  aria-labelledby="label-email-mingguan"
+                  onClick={() => void gantiEmail()}
+                  disabled={emailSibuk}
+                  className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-60 ${
+                    email.aktif ? "bg-violet-600" : "bg-slate-300"
+                  }`}
+                >
+                  <span
+                    className={`absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow transition-transform ${
+                      email.aktif ? "translate-x-5" : "translate-x-0"
+                    }`}
+                  />
+                </button>
+              </div>
+            )}
+
             {!notifSiap ? (
               <div className="flex min-h-[30vh] items-center justify-center" aria-busy>
                 <Loader2 className="size-6 animate-spin text-violet-600" aria-hidden />

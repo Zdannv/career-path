@@ -1,0 +1,158 @@
+# Ringkasan mingguan lewat email
+
+## Apa ini
+
+Satu email tiap Senin untuk pengguna yang **menyalakannya sendiri** (kartu di
+Beranda atau sakelar di Profil → Notifikasi). Isinya sama dengan Beranda:
+satu langkah berikutnya, tenggat terdekat, dan ajakan check-in kalau semester
+sudah berganti.
+
+Ini satu-satunya bagian Navika yang mendatangi pengguna. Notifikasi lain hidup
+di dalam aplikasi, jadi hanya terlihat oleh orang yang sudah membukanya.
+
+Bawaannya **mati**. Sebelum langkah di bawah selesai, tidak ada email yang
+terkirim dan tidak ada yang rusak: sakelarnya tetap bisa dinyalakan pengguna,
+hanya belum ada yang mengirim.
+
+## Bagian-bagiannya
+
+| Bagian | Letak | Tugas |
+|---|---|---|
+| Preferensi dan antrean | `supabase/migrations/0056_ringkasan_email.sql` | Siapa yang dikirimi pekan ini dan apa isinya |
+| Pengirim | `frontend/src/app/api/ringkasan-mingguan/route.ts` | Mengambil antrean, mengirim lewat Resend, mencatat hasil |
+| Isi email | `frontend/src/lib/emailRingkasan.ts` | Subjek, HTML, dan teks polos |
+| Berhenti langganan | `/berhenti-email` dan `/api/berhenti-email` | Tautan di kaki email dan tombol bawaan Gmail |
+
+Database yang memutuskan penerimanya. Seseorang **tidak** dikirimi kalau:
+
+- belum menyalakan ringkasan mingguan,
+- emailnya belum terverifikasi,
+- sudah dikirimi pekan ini (satu email per orang per pekan),
+- tidak ada aktivitas apa pun 60 hari terakhir.
+
+## Memasang
+
+### 1. Jalankan migrasi
+
+`0052` sampai `0056`, berurutan. Lihat `RUNBOOK-MIGRATION.md`.
+
+### 2. Siapkan pengirim di Resend
+
+Domain pengirim harus terverifikasi (SPF dan DKIM). Kalau SMTP Supabase sudah
+memakai Resend (`RUNBOOK-EMAIL.md`), domain dan kunci API yang sama bisa
+dipakai.
+
+Belum punya domain? `onboarding@resend.dev` bisa dipakai untuk mencoba, tetapi
+Resend hanya mengantarnya ke alamat email pemilik akun Resend itu sendiri.
+
+### 3. Isi variabel lingkungan di hosting
+
+| Nama | Isi |
+|---|---|
+| `CRON_SECRET` | Teks acak panjang. Buat dengan `openssl rand -hex 32` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API → `service_role` |
+| `RESEND_API_KEY` | Resend → API Keys |
+| `EMAIL_FROM` | Misalnya `Navika <halo@domainmu.id>` |
+| `NEXT_PUBLIC_SITE_URL` | Sudah ada. Wajib berisi domain produksi lengkap dengan `https://`, karena tautan di email dibangun dari sini |
+
+Keempat nilai pertama **tidak boleh** diberi awalan `NEXT_PUBLIC_`. Kunci
+`service_role` melewati seluruh RLS; kalau sampai ke peramban, siapa pun bisa
+membaca data semua pengguna.
+
+Setelah diisi, deploy ulang supaya nilainya terbaca.
+
+### 4. Coba sekali dengan tangan
+
+Nyalakan ringkasan mingguan di akunmu sendiri, lalu:
+
+```bash
+curl -X POST "https://<domain>/api/ringkasan-mingguan" -H "Authorization: Bearer <CRON_SECRET>"
+```
+
+Jawaban yang diharapkan:
+
+```json
+{ "pekan": "2026-W50", "diambil": 1, "terkirim": 1, "gagal": 0, "ditunda": 0, "sisa": false }
+```
+
+| Jawaban | Artinya |
+|---|---|
+| `503` dengan `kurang: [...]` | Variabel lingkungan yang disebut belum terisi |
+| `401` | `CRON_SECRET` di perintah tidak sama dengan yang di hosting |
+| `diambil: 0` | Tidak ada yang perlu dikirimi: belum ada yang menyalakan, atau semua sudah terkirim pekan ini |
+| `502` | Resend menolak kunci API atau alamat pengirim |
+| `gagal > 0` | Lihat kolom `galat` di tabel `email_digest_log` |
+
+Memanggilnya dua kali tidak mengirim dua email: orang yang sudah terkirim
+pekan ini tidak dikembalikan lagi oleh database.
+
+### 5. Jadwalkan
+
+Sekali sepekan, **Senin pukul 07.00 WIB** (= Senin 00.00 UTC). Pilih salah satu.
+
+**Vercel Cron.** Tambahkan `vercel.json` di folder `frontend`:
+
+```json
+{ "crons": [{ "path": "/api/ringkasan-mingguan", "schedule": "0 0 * * 1" }] }
+```
+
+Vercel memanggilnya dengan `GET` dan otomatis menyertakan
+`Authorization: Bearer $CRON_SECRET` kalau variabel itu ada di proyek.
+
+**GitHub Actions.** Simpan `CRON_SECRET` sebagai secret repositori, lalu:
+
+```yaml
+on:
+  schedule:
+    - cron: "0 0 * * 1"
+jobs:
+  kirim:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsS -X POST "https://<domain>/api/ringkasan-mingguan" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
+```
+
+**Supabase pg_cron + pg_net** juga bisa, dengan memanggil alamat yang sama.
+
+Satu panggilan mengirim paling banyak 40 email. Kalau jawabannya
+`"sisa": true`, masih ada penerima lain: panggil lagi, atau jadwalkan beberapa
+kali di Senin pagi (misalnya tiap 10 menit selama satu jam). Aman, karena
+tidak ada yang dikirimi dua kali.
+
+## Memantau
+
+```sql
+-- Hasil pekan ini
+select pekan, status, count(*) from public.email_digest_log
+group by 1, 2 order by 1 desc, 2;
+
+-- Yang gagal dan alasannya
+select pekan, percobaan, galat, updated_at from public.email_digest_log
+where status = 'GAGAL' order by updated_at desc limit 20;
+
+-- Berapa orang yang menyalakan
+select count(*) filter (where mingguan) as aktif, count(*) as pernah_mengatur
+from public.user_email_prefs;
+```
+
+Kiriman yang gagal dicoba lagi pada panggilan berikutnya, paling banyak tiga
+kali per orang per pekan.
+
+## Mematikan sementara
+
+Hapus jadwalnya, atau kosongkan `CRON_SECRET` lalu deploy ulang (rute menjawab
+503). Preferensi pengguna tidak berubah, jadi pengiriman lanjut begitu jadwal
+dipasang lagi.
+
+## Yang perlu diputuskan tim
+
+- **Kebijakan Privasi** sudah menyebut email ini dan Resend sebagai
+  pengirimnya (`frontend/src/app/kebijakan-privasi/page.tsx`). Dua hal yang
+  masih harus dijaga tangan: tanggal "Berlaku sejak" harus sama dengan tanggal
+  halaman itu benar-benar terbit, dan kalau penyedia emailnya diganti, nama di
+  bagian "Dengan siapa data dibagikan" ikut diganti.
+- **WhatsApp** belum dibuat. Butuh akun WhatsApp Business API dan templat pesan
+  yang disetujui Meta; alur persetujuan dan antreannya bisa memakai tabel yang
+  sama.
