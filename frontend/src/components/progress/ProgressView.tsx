@@ -17,17 +17,26 @@
  *
  * Baris "Portofolio" (0054) ada di sini karena portofolio adalah bentuk lain
  * dari progres yang sama: bukan berapa quest yang selesai, tetapi apa isinya.
+ *
+ * Blok "Sertifikat" (0060) menampilkan sertifikat praktikum yang sudah
+ * diterima, supaya bisa dibuka lagi tanpa mencari praktikumnya di Quest.
+ * Badge sertifikatnya (0061) ikut daftar "Pencapaian Terbaru" seperti badge lain.
  */
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronRight, FileText, Info } from "lucide-react";
+import { ArrowRight, Award, ChevronRight, FileText, Info } from "lucide-react";
 import { AppBottomNav, AppTopNav } from "@/components/explore/AppNav";
 import HeroProgress from "@/components/progress/HeroProgress";
 import { ambilProgress, type ProgressState } from "@/lib/progress";
 import { ambilStreak, type Streak } from "@/lib/quest";
-import { ROUTES } from "@/lib/routes";
+import { ROUTES, sertifikatPath } from "@/lib/routes";
+import { ambilSertifikatSaya, type SertifikatSaya } from "@/lib/sertifikat";
+import { tanggalDariWaktu } from "@/lib/tanggal";
+
+/** Berapa sertifikat yang tampil sebelum tombol "Lihat semua". */
+const SERTIFIKAT_RINGKAS = 3;
 
 function KartuLevel({ data }: { data: ProgressState }) {
   const [tips, setTips] = useState(false);
@@ -86,16 +95,85 @@ function Statistik({ nilai, label }: { nilai: number; label: string }) {
   );
 }
 
+function DaftarSertifikat({ daftar }: { daftar: SertifikatSaya[] }) {
+  const [semua, setSemua] = useState(false);
+  const tampil = semua ? daftar : daftar.slice(0, SERTIFIKAT_RINGKAS);
+  const sisa = daftar.length - SERTIFIKAT_RINGKAS;
+
+  return (
+    <section aria-labelledby="judul-sertifikat" className="mt-7">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="judul-sertifikat" className="text-[17px] font-bold tracking-tight text-slate-900">
+          Sertifikat
+        </h2>
+        {daftar.length > 0 && (
+          <p className="text-[13px] text-slate-500">{daftar.length} diterima</p>
+        )}
+      </div>
+
+      {daftar.length === 0 ? (
+        <p className="mt-3 rounded-2xl bg-[#FAFAFA] px-4 py-5 text-[13.5px] leading-relaxed text-slate-500">
+          Belum ada sertifikat. Selesaikan semua quest di satu grup, lalu luluskan praktikumnya
+          untuk mendapat sertifikat pertamamu.
+        </p>
+      ) : (
+        <>
+          <ul id="daftar-sertifikat" className="mt-3 space-y-2.5">
+            {tampil.map((s) => (
+              <li key={s.kode}>
+                <Link
+                  href={sertifikatPath(s.kode)}
+                  className="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition-colors hover:bg-slate-50"
+                >
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-violet-100 text-violet-700">
+                    <Award className="size-5" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-semibold leading-snug text-slate-900">
+                      {s.judul}
+                    </span>
+                    <span className="mt-0.5 block text-[13px] leading-snug text-slate-500">
+                      {s.jenis} · {s.profesi} · terbit {tanggalDariWaktu(s.terbit_at)}
+                    </span>
+                  </span>
+                  <ChevronRight className="size-5 shrink-0 text-slate-400" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {sisa > 0 && (
+            <button
+              type="button"
+              onClick={() => setSemua((v) => !v)}
+              aria-expanded={semua}
+              aria-controls="daftar-sertifikat"
+              className="mt-2.5 text-[13.5px] font-semibold text-violet-700 hover:underline"
+            >
+              {semua ? "Tampilkan lebih sedikit" : `Lihat ${sisa} sertifikat lainnya`}
+            </button>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
 export default function ProgressView() {
   const [data, setData] = useState<ProgressState | null>(null);
   const [muat, setMuat] = useState(true);
   const [galat, setGalat] = useState<string | null>(null);
   const [streak, setStreak] = useState<Streak | null>(null);
+  // null selama dimuat: blok sertifikat baru digambar setelah daftarnya ada,
+  // supaya "Belum ada sertifikat" tidak sempat berkedip.
+  const [sertifikat, setSertifikat] = useState<SertifikatSaya[] | null>(null);
 
   useEffect(() => {
     let batal = false;
     void ambilStreak().then((s) => {
       if (!batal) setStreak(s);
+    });
+    void ambilSertifikatSaya().then((s) => {
+      if (!batal) setSertifikat(s);
     });
     ambilProgress()
       .then((d) => {
@@ -203,6 +281,8 @@ export default function ProgressView() {
                   <ChevronRight className="size-5 shrink-0 text-slate-400" aria-hidden />
                 </Link>
               )}
+
+              {data.has_career && sertifikat && <DaftarSertifikat daftar={sertifikat} />}
 
               <Link
                 href={ROUTES.pencapaian}

@@ -252,6 +252,14 @@ export default function SertifikatView({ kode }: { kode: string }) {
         <span className="sr-only" aria-live="polite">
           {tersalin ? "Tautan sertifikat tersalin." : ""}
         </span>
+        {s.milik_saya && (
+          <Link
+            href={ROUTES.progress}
+            className="ml-auto inline-flex items-center px-2 py-2.5 text-[13.5px] font-medium text-violet-700 hover:underline"
+          >
+            Semua sertifikatku
+          </Link>
+        )}
       </div>
 
       <p className="mt-4 text-[12.5px] leading-relaxed text-slate-500 print:hidden">
