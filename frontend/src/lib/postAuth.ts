@@ -44,6 +44,9 @@ export async function postLoginDestination(next?: string | null): Promise<string
   return tujuanAman(next) ?? HOME_AFTER_ONBOARDING;
 }
 
+/** Asal pembanding untuk tujuanAman(); alamatnya sendiri tidak pernah dibuka. */
+const ASAL_UJI = "https://navika.invalid";
+
 /**
  * Menyaring nilai `?next=`.
  *
@@ -54,5 +57,16 @@ export async function postLoginDestination(next?: string | null): Promise<string
 export function tujuanAman(next?: string | null): string | null {
   if (!next) return null;
   if (!next.startsWith("/") || next.startsWith("//")) return null;
+
+  // Dua pemeriksaan di atas belum cukup. Peramban membaca "\" sebagai "/" dan
+  // membuang tab serta baris baru saat mengurai alamat, jadi "/\situs-lain"
+  // dan "/<tab>/situs-lain" sama-sama dibaca "//situs-lain": keluar dari
+  // Navika. Karena itu alamatnya diurai dengan cara yang sama seperti
+  // peramban, lalu ditolak kalau hasilnya pindah ke situs lain.
+  try {
+    if (new URL(next, ASAL_UJI).origin !== ASAL_UJI) return null;
+  } catch {
+    return null;
+  }
   return next;
 }
