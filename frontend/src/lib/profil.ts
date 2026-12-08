@@ -76,6 +76,38 @@ export async function simpanPendidikan(v: {
   if (error) throw error;
 }
 
+// ── perkiraan tahun lulus (0063) ────────────────────────────────────────────
+
+/**
+ * Tahun lulus yang tersimpan di profil. NULL berarti pengguna mengikuti
+ * perkiraan Navika; undefined berarti barisnya tidak terbaca.
+ */
+export async function ambilTahunLulus(): Promise<number | null | undefined> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("target_graduation_year")
+    .maybeSingle();
+  if (error || !data) return undefined;
+  return (data as { target_graduation_year: number | null }).target_graduation_year;
+}
+
+/** NULL mengembalikan pengguna ke perkiraan Navika. Aturan tahunnya di database. */
+export async function simpanTahunLulus(tahun: number | null): Promise<void> {
+  const { error } = await supabase.rpc("simpan_target_lulus", { p_tahun: tahun });
+  if (error) throw error;
+}
+
+/**
+ * Tahun yang ditawarkan di Profil. Sama dengan batas bawah di database: tahun
+ * T dibaca sebagai 1 Juli T, jadi tahun ini hanya ditawarkan sebelum tanggal
+ * itu lewat.
+ */
+export function pilihanTahunLulus(kini = new Date(), jumlah = 8): number[] {
+  const y = kini.getFullYear();
+  const mulai = kini < new Date(y, 6, 1) ? y : y + 1;
+  return Array.from({ length: jumlah }, (_, i) => mulai + i);
+}
+
 export async function ambilNotifikasi(): Promise<Notifikasi[]> {
   const { data, error } = await supabase.rpc("notifikasi_state");
   if (error) throw error;

@@ -121,16 +121,12 @@ export default function RencanaWaktu({ w }: { w: RoadmapWaktu }) {
           </p>
           {w.sumber_target && (
             <p className="mt-1 text-[12px] leading-snug text-slate-500">
-              {w.sumber_target === "PROFIL" ? (
-                "Target dari tahun lulus yang kamu isi saat mendaftar."
-              ) : (
-                <>
-                  Target diperkirakan Navika dari kelas atau semestermu.{" "}
-                  <Link href={ROUTES.profil} className="font-semibold text-violet-700">
-                    Perbarui di Profil
-                  </Link>
-                </>
-              )}
+              {w.sumber_target === "PROFIL"
+                ? "Target dari tahun lulus di profilmu."
+                : "Target diperkirakan Navika dari kelas atau semestermu."}{" "}
+              <Link href={`${ROUTES.profil}?tab=pendidikan`} className="font-semibold text-violet-700">
+                {w.sumber_target === "PROFIL" ? "Ubah di Profil" : "Atur tahun lulus di Profil"}
+              </Link>
             </p>
           )}
         </div>

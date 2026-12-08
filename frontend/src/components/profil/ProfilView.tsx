@@ -17,12 +17,17 @@
  * seluruh roadmap, dan menggantinya di tengah jalan bukan urusan layar profil.
  * Keduanya tetap ditampilkan, tapi redup — pengguna perlu tahu apa yang
  * tersimpan, sekalipun tidak bisa menggantinya.
+ *
+ * Desember 2026 (0063): perkiraan tahun lulus bisa diubah di tab Pendidikan.
+ * Rencana waktu di Roadmap dihitung dari tahun itu, dan sebelumnya ia hanya
+ * bisa diisi sekali saat onboarding. Tab juga bisa dibuka langsung lewat
+ * alamat (?tab=pendidikan), dipakai tautan dari kartu rencana waktu.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -42,11 +47,14 @@ import { pesanGalat } from "@/lib/quest";
 import {
   ambilNotifikasi,
   ambilProfil,
+  ambilTahunLulus,
   AVATAR_BAWAAN,
   hapusAvatarLama,
   periksaAvatar,
+  pilihanTahunLulus,
   simpanPendidikan,
   simpanProfil,
+  simpanTahunLulus,
   tandaiNotifikasiDibaca,
   unggahAvatar,
   type JenisNotifikasi,
@@ -58,6 +66,10 @@ import { ROUTES } from "@/lib/routes";
 import { supabase } from "@/lib/supabaseClient";
 
 type Tab = "profil" | "pendidikan" | "notifikasi";
+
+function tabDariAlamat(v: string | null): Tab {
+  return v === "pendidikan" || v === "notifikasi" ? v : "profil";
+}
 
 // ── potongan tampilan ───────────────────────────────────────────────────────
 
@@ -115,7 +127,8 @@ const LABEL_TAUTAN: Record<JenisNotifikasi, string> = {
 
 export default function ProfilView() {
   const router = useRouter();
-  const [tab, setTab] = useState<Tab>("profil");
+  const params = useSearchParams();
+  const [tab, setTab] = useState<Tab>(() => tabDariAlamat(params.get("tab")));
   const [data, setData] = useState<ProfilState | null>(null);
   const [muat, setMuat] = useState(true);
   const [galat, setGalat] = useState<string | null>(null);
@@ -133,6 +146,10 @@ export default function ProfilView() {
   const [kelas, setKelas] = useState<number | null>(null);
   const [semester, setSemester] = useState<number | null>(null);
   const [akhir, setAkhir] = useState(false);
+  // Perkiraan tahun lulus (0063). NULL: ikuti perkiraan Navika. `tahunAwal`
+  // undefined berarti belum terbaca, dan isiannya tidak ditampilkan.
+  const [tahun, setTahun] = useState<number | null>(null);
+  const [tahunAwal, setTahunAwal] = useState<number | null | undefined>(undefined);
 
   // tab Notifikasi
   const [notif, setNotif] = useState<Notifikasi[]>([]);
@@ -165,6 +182,11 @@ export default function ProfilView() {
       });
     void ambilEmailMingguan().then((e) => {
       if (!batal) setEmail(e);
+    });
+    void ambilTahunLulus().then((t) => {
+      if (batal) return;
+      setTahunAwal(t);
+      setTahun(t ?? null);
     });
     return () => {
       batal = true;
@@ -215,12 +237,17 @@ export default function ProfilView() {
     !!data && (nama.trim() !== (data.full_name ?? "").trim() || avatar !== data.avatar_url);
   // Status lulus yang sudah tersimpan dikunci (lihat tab Pendidikan).
   const sudahLulus = data?.graduation_status === "sudah_lulus";
-  const berubahPendidikan =
+  const berubahStudi =
     !!data &&
     (status !== (data.graduation_status ?? "sedang_studi") ||
       kelas !== data.grade_level ||
       semester !== data.semester ||
       akhir !== data.is_final_semester);
+  // Tahun lulus hanya berlaku selama masih studi; begitu statusnya diganti
+  // ke "sudah lulus", isiannya hilang dan tidak ikut disimpan.
+  const berubahTahun =
+    tahunAwal !== undefined && status === "sedang_studi" && tahun !== (tahunAwal ?? null);
+  const berubahPendidikan = berubahStudi || berubahTahun;
   const bisaSimpan = tab === "profil" ? berubahProfil : tab === "pendidikan" ? berubahPendidikan : false;
 
   async function pilihBerkas(e: React.ChangeEvent<HTMLInputElement>) {
@@ -273,12 +300,20 @@ export default function ProfilView() {
           void hapusAvatarLama(data.avatar_url);
         }
       } else {
-        await simpanPendidikan({
-          status,
-          kelas: status === "sedang_studi" && data.pakai_kelas ? kelas : null,
-          semester: status === "sedang_studi" && !data.pakai_kelas ? semester : null,
-          semesterAkhir: status === "sedang_studi" && !data.pakai_kelas ? akhir : false,
-        });
+        if (berubahStudi) {
+          await simpanPendidikan({
+            status,
+            kelas: status === "sedang_studi" && data.pakai_kelas ? kelas : null,
+            semester: status === "sedang_studi" && !data.pakai_kelas ? semester : null,
+            semesterAkhir: status === "sedang_studi" && !data.pakai_kelas ? akhir : false,
+          });
+        }
+        // Setelah status: tahun lulus ditolak database kalau statusnya bukan
+        // "sedang studi".
+        if (berubahTahun) {
+          await simpanTahunLulus(tahun);
+          setTahunAwal(tahun);
+        }
       }
 
       const segar = await ambilProfil();
@@ -296,6 +331,8 @@ export default function ProfilView() {
     if (window.history.length > 1) router.back();
     else router.push(ROUTES.explore);
   }
+
+  const pilihanTahun = pilihanTahunLulus();
 
   const TABS: { kode: Tab; label: string; lencana?: number }[] = [
     { kode: "profil", label: "Profile" },
@@ -513,6 +550,36 @@ export default function ProfilView() {
                   </label>
                 </>
               ))}
+
+            {status === "sedang_studi" && tahunAwal !== undefined && (
+              <div>
+                <Kotak label="Perkiraan Tahun Lulus">
+                  <select
+                    value={tahun ?? ""}
+                    onChange={(e) => setTahun(e.target.value ? Number(e.target.value) : null)}
+                    aria-label="Perkiraan tahun lulus"
+                    aria-describedby="catatan-tahun-lulus"
+                    className="w-full bg-transparent text-[14.5px] text-slate-900 outline-none"
+                  >
+                    <option value="">Ikuti perkiraan Navika</option>
+                    {/* Tahun tersimpan yang sudah lewat tetap ditampilkan supaya
+                        pengguna tahu apa isinya; ia tidak lagi dipakai rencana. */}
+                    {tahunAwal != null && !pilihanTahun.includes(tahunAwal) && (
+                      <option value={tahunAwal}>{tahunAwal} (sudah lewat, tidak dipakai)</option>
+                    )}
+                    {pilihanTahun.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </Kotak>
+                <p id="catatan-tahun-lulus" className="mt-1.5 px-1 text-[12.5px] leading-relaxed text-slate-500">
+                  Dipakai menyusun rencana waktu di Roadmap. Kalau memilih &ldquo;Ikuti perkiraan
+                  Navika&rdquo;, tahunnya dihitung dari {data.pakai_kelas ? "kelasmu" : "semestermu"}.
+                </p>
+              </div>
+            )}
 
             <p className="px-1 text-[12.5px] leading-relaxed text-slate-400">
               {sudahLulus
