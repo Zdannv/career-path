@@ -38,7 +38,7 @@ export default function NotFound() {
             className="inline-flex items-center gap-2 rounded-full bg-violet-600 px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-violet-700"
           >
             <Compass className="size-4" aria-hidden />
-            Buka Explore
+            Buka Beranda
           </Link>
         )}
         <Link

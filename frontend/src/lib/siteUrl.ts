@@ -51,3 +51,19 @@ export function siteUrl(path = "/"): string {
 
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
+
+/**
+ * Alamat dasar yang selalu mutlak, untuk metadata (gambar pratinjau tautan,
+ * robots, sitemap). Dibaca di server saat build, jadi tidak ada origin
+ * peramban untuk dijadikan cadangan.
+ *
+ * Urutannya: NEXT_PUBLIC_SITE_URL, lalu domain produksi yang disediakan
+ * Vercel sendiri, lalu localhost supaya build lokal tidak gagal.
+ */
+export function alamatDasar(): string {
+  return (
+    rapikan(process.env.NEXT_PUBLIC_SITE_URL) ??
+    rapikan(process.env.VERCEL_PROJECT_PRODUCTION_URL) ??
+    "http://localhost:3000"
+  );
+}
