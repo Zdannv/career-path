@@ -22,6 +22,19 @@ import {
 import RequireAuth from "@/components/RequireAuth";
 import DnaFlow from "@/components/career-dna/DnaFlow";
 
+type DataDna = {
+  steps: DnaLayerStep[];
+  picks: Record<string, string[]>;
+  reached: number;
+  selesai: boolean;
+};
+
+/** Opsi dan progres sekaligus. Di luar komponen supaya effect hanya menunggu hasilnya. */
+async function ambilDna(): Promise<DataDna> {
+  const [s, p] = await Promise.all([getDnaSteps(), getDnaProgress()]);
+  return { steps: s, picks: p.picks, reached: p.currentStep, selesai: p.completedAt !== null };
+}
+
 function CareerDnaIsi() {
   const [memuat, setMemuat] = useState(true);
   const [steps, setSteps] = useState<DnaLayerStep[]>([]);
@@ -29,18 +42,17 @@ function CareerDnaIsi() {
   const [reached, setReached] = useState(1);
   const [sudahSelesai, setSudahSelesai] = useState(false);
 
-  const muat = useCallback(async () => {
-    const [s, p] = await Promise.all([getDnaSteps(), getDnaProgress()]);
-    setSteps(s);
-    setPicks(p.picks);
-    setReached(p.currentStep);
-    setSudahSelesai(p.completedAt !== null);
+  const terapkan = useCallback((d: DataDna) => {
+    setSteps(d.steps);
+    setPicks(d.picks);
+    setReached(d.reached);
+    setSudahSelesai(d.selesai);
     setMemuat(false);
   }, []);
 
   useEffect(() => {
-    void muat();
-  }, [muat]);
+    void ambilDna().then(terapkan);
+  }, [terapkan]);
 
   if (memuat) {
     return (
@@ -61,7 +73,7 @@ function CareerDnaIsi() {
         <button
           onClick={() => {
             setMemuat(true);
-            void muat();
+            void ambilDna().then(terapkan);
           }}
           className="mt-1 rounded-full bg-violet-600 px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-violet-700"
         >

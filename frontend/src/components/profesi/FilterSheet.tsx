@@ -44,16 +44,28 @@ export default function FilterSheet({
   const [semuaIndustri, setSemuaIndustri] = useState(false);
   const [semuaSkill, setSemuaSkill] = useState(false);
   const [jumlah, setJumlah] = useState<number | null>(null);
-  const [menghitung, setMenghitung] = useState(false);
+  /** Filter pemilik `jumlah`. Selama belum sama dengan filter kini, angkanya sedang dihitung. */
+  const [jumlahUntuk, setJumlahUntuk] = useState<Filter | null>(null);
 
-  useEffect(() => {
-    if (!buka) return;
-    setIndustri(awal.industries ?? []);
-    setSkills(awal.skills ?? []);
-    setRankMax(awal.rankMax ?? null);
-    setGajiMin(awal.salaryMin ?? opsi.gaji_min);
-    setGajiMax(awal.salaryMax ?? opsi.gaji_max);
-  }, [buka, awal, opsi.gaji_min, opsi.gaji_max]);
+  // Isian disalin ulang dari `awal` setiap kali lembar dibuka, dan kalau `awal`
+  // berganti selagi terbuka. Dikerjakan saat render, bukan di effect, supaya
+  // tidak ada satu frame yang menampilkan isian lama.
+  const [asal, setAsal] = useState({ buka, awal, min: opsi.gaji_min, maks: opsi.gaji_max });
+  if (
+    asal.buka !== buka ||
+    asal.awal !== awal ||
+    asal.min !== opsi.gaji_min ||
+    asal.maks !== opsi.gaji_max
+  ) {
+    setAsal({ buka, awal, min: opsi.gaji_min, maks: opsi.gaji_max });
+    if (buka) {
+      setIndustri(awal.industries ?? []);
+      setSkills(awal.skills ?? []);
+      setRankMax(awal.rankMax ?? null);
+      setGajiMin(awal.salaryMin ?? opsi.gaji_min);
+      setGajiMax(awal.salaryMax ?? opsi.gaji_max);
+    }
+  }
 
   const filterKini = useMemo<Filter>(
     () => ({
@@ -70,12 +82,11 @@ export default function FilterSheet({
   useEffect(() => {
     if (!buka) return;
     let batal = false;
-    setMenghitung(true);
     const t = setTimeout(() => {
       void countCareers(filterKini).then((n) => {
         if (!batal) {
           setJumlah(n);
-          setMenghitung(false);
+          setJumlahUntuk(filterKini);
         }
       });
     }, 250);
@@ -84,6 +95,8 @@ export default function FilterSheet({
       clearTimeout(t);
     };
   }, [buka, filterKini]);
+
+  const menghitung = buka && jumlahUntuk !== filterKini;
 
   const toggle = useCallback(
     (arr: string[], set: (v: string[]) => void, kode: string) =>

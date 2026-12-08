@@ -107,20 +107,30 @@ export default function SkillGapSheet({
 }) {
   const [tab, setTab] = useState<Tab>(tabAwal);
   const [data, setData] = useState<SkillGap | null>(dataAwal);
-  const [memuat, setMemuat] = useState(false);
+  /** Profesi yang permintaannya sudah dijawab server sejak lembar terakhir dibuka. */
+  const [dijawab, setDijawab] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (buka) setTab(tabAwal);
-  }, [buka, tabAwal]);
+  // Tiap kali lembar dibuka, tab kembali ke `tabAwal` dan permintaan dianggap
+  // baru. Dikerjakan saat render, bukan di effect, supaya tidak ada satu frame
+  // yang menampilkan tab lama.
+  const [asal, setAsal] = useState({ buka, tabAwal });
+  if (asal.buka !== buka || asal.tabAwal !== tabAwal) {
+    setAsal({ buka, tabAwal });
+    if (buka) {
+      setTab(tabAwal);
+      if (!asal.buka) setDijawab(null);
+    }
+  }
 
   useEffect(() => {
     if (!buka || data) return;
-    setMemuat(true);
     void getSkillGap(careerId).then((d) => {
       setData(d);
-      setMemuat(false);
+      setDijawab(careerId);
     });
   }, [buka, careerId, data]);
+
+  const memuat = buka && !data && dijawab !== careerId;
 
   return (
     <Sheet buka={buka} onTutup={onTutup} judul="Skill Gap Analysis" penuh>

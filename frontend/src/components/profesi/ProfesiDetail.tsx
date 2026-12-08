@@ -88,7 +88,9 @@ export default function ProfesiDetail({
   const [komp, setKomp] = useState<CareerCompetency | null>(kompAwal);
   const [insight, setInsight] = useState<CareerInsight | null>(insightAwal);
   const [kampus, setKampus] = useState<KampusRelevan[] | null>(null);
-  const [memuatTab, setMemuatTab] = useState(false);
+  // Sudah pernah dijawab server (walau kosong): tab itu tidak lagi "sedang memuat".
+  const [kompDijawab, setKompDijawab] = useState(false);
+  const [insightDijawab, setInsightDijawab] = useState(false);
   const [gapBuka, setGapBuka] = useState(false);
   const [gapTab, setGapTab] = useState<"hard" | "soft" | "tools">("hard");
   const [aiBuka, setAiBuka] = useState(false);
@@ -123,20 +125,24 @@ export default function ProfesiDetail({
       void getKampusRelevan(detail.career_id).then(setKampus);
     }
     if (tab === "skill" && !komp) {
-      setMemuatTab(true);
       void getCareerCompetency(detail.career_id).then((d) => {
         setKomp(d);
-        setMemuatTab(false);
+        setKompDijawab(true);
       });
     }
     if (tab === "insight" && !insight) {
-      setMemuatTab(true);
       void getCareerInsight(detail.career_id).then((d) => {
         setInsight(d);
-        setMemuatTab(false);
+        setInsightDijawab(true);
       });
     }
   }, [tab, komp, insight, kampus, detail.career_id]);
+
+  // Diturunkan dari keadaan, bukan disetel di effect: tab sedang memuat selama
+  // datanya belum ada dan server belum menjawab.
+  const memuatTab =
+    (tab === "skill" && !komp && !kompDijawab) ||
+    (tab === "insight" && !insight && !insightDijawab);
 
   const [peringkat, setPeringkat] = useState<PeringkatMatch | null>(null);
   useEffect(() => {

@@ -2,7 +2,7 @@
 
 /** Detail kategori profesi (rumpun). */
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { getFamilyDetail, type FamilyDetail } from "@/lib/careerDetail";
@@ -15,14 +15,18 @@ function Isi({ code }: { code: string }) {
   const [detail, setDetail] = useState<FamilyDetail | null>(null);
   const [memuat, setMemuat] = useState(true);
 
-  const muat = useCallback(async () => {
-    setDetail(await getFamilyDetail(code));
-    setMemuat(false);
-  }, [code]);
-
   useEffect(() => {
-    void muat();
-  }, [muat]);
+    // Jawaban untuk kategori yang sudah ditinggalkan tidak boleh menimpa yang baru.
+    let aktif = true;
+    void getFamilyDetail(code).then((d) => {
+      if (!aktif) return;
+      setDetail(d);
+      setMemuat(false);
+    });
+    return () => {
+      aktif = false;
+    };
+  }, [code]);
 
   if (memuat) {
     return (

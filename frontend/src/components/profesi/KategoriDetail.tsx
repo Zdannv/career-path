@@ -10,7 +10,7 @@
  * terpisah — jadi tidak ada kemungkinan kategori dan anggotanya bercerita beda.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import StickyCta from "@/components/profesi/StickyCta";
 import DetailHeader from "@/components/profesi/DetailHeader";
@@ -52,24 +52,39 @@ export default function KategoriDetail({
   const [sub, setSub] = useState<string | null>(null);
   const [opsi, setOpsi] = useState<{ code: string; nama: string; n_profesi: number }[]>(subAwal);
   const [daftar, setDaftar] = useState<KartuProfesi[]>(daftarAwal);
-  const [memuat, setMemuat] = useState(false);
+  /** Kunci (kategori + sub-industri) pemilik `daftar`. NULL: belum pernah memuat. */
+  const [untuk, setUntuk] = useState<string | null>(null);
 
-  const muat = useCallback(async () => {
-    setMemuat(true);
-    const [list, subs] = await Promise.all([
-      getFamilyCareers(detail.family_code, sub),
-      opsi.length ? Promise.resolve(opsi) : getFamilySubIndustries(detail.family_code),
-    ]);
-    setDaftar(list);
-    setOpsi(subs);
-    setMemuat(false);
-  }, [detail.family_code, sub, opsi]);
+  const perluMuat = tab === "profesi" && daftarAwal.length === 0;
+  const kunci = `${detail.family_code}|${sub ?? ""}`;
+  const memuat = perluMuat && untuk !== kunci;
 
   useEffect(() => {
-    if (tab === "profesi" && daftarAwal.length === 0) void muat();
-    // muat sengaja tidak masuk dependensi: ia berubah tiap render karena opsi.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, sub, detail.family_code]);
+    if (!perluMuat) return;
+    // Jawaban untuk saringan yang sudah diganti tidak boleh menimpa yang baru.
+    let aktif = true;
+    void getFamilyCareers(detail.family_code, sub).then((list) => {
+      if (!aktif) return;
+      setDaftar(list);
+      setUntuk(kunci);
+    });
+    return () => {
+      aktif = false;
+    };
+  }, [perluMuat, detail.family_code, sub, kunci]);
+
+  // Pilihan sub-industri cukup dimuat sekali per kategori.
+  const perluOpsi = perluMuat && opsi.length === 0;
+  useEffect(() => {
+    if (!perluOpsi) return;
+    let aktif = true;
+    void getFamilySubIndustries(detail.family_code).then((subs) => {
+      if (aktif) setOpsi(subs);
+    });
+    return () => {
+      aktif = false;
+    };
+  }, [perluOpsi, detail.family_code]);
 
   const atribut = (detail.atribut ?? []).filter((a) => LAPIS_TAMPIL.includes(a.layer));
 

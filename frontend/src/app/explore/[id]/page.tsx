@@ -7,7 +7,7 @@
  * sendiri saat dibuka (lihat ProfesiDetail).
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { getCareerDetail, type CareerDetail } from "@/lib/careerDetail";
@@ -20,18 +20,19 @@ function Isi({ id }: { id: number }) {
   const [detail, setDetail] = useState<CareerDetail | null>(null);
   const [memuat, setMemuat] = useState(true);
 
-  const muat = useCallback(async () => {
-    if (!Number.isFinite(id)) {
-      setMemuat(false);
-      return;
-    }
-    setDetail(await getCareerDetail(id));
-    setMemuat(false);
-  }, [id]);
-
   useEffect(() => {
-    void muat();
-  }, [muat]);
+    // Jawaban untuk profesi yang sudah ditinggalkan tidak boleh menimpa yang baru.
+    let aktif = true;
+    const janji = Number.isFinite(id) ? getCareerDetail(id) : Promise.resolve(null);
+    void janji.then((d) => {
+      if (!aktif) return;
+      setDetail(d);
+      setMemuat(false);
+    });
+    return () => {
+      aktif = false;
+    };
+  }, [id]);
 
   if (memuat) {
     return (

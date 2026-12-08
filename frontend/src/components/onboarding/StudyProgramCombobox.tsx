@@ -210,10 +210,10 @@ export default function StudyProgramCombobox({
   }, []);
 
   useLayoutEffect(() => {
-    if (!open) {
-      setPosisi(null);
-      return;
-    }
+    // Letak lama tidak perlu dikosongkan saat menutup: panel hanya digambar
+    // selagi `open`, dan begitu dibuka lagi letaknya dihitung ulang di sini
+    // sebelum peramban sempat menggambar.
+    if (!open) return;
     hitungPosisi();
     // capture: true supaya gulir di dalam kartu ikut tertangkap, bukan cuma
     // gulir halaman.
