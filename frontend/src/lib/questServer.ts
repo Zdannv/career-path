@@ -13,6 +13,7 @@
  */
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { alamatSupabase } from "@/lib/supabaseUrl";
 
 export function env(nama: string): string | null {
   const v = process.env[nama]?.trim();
@@ -28,7 +29,7 @@ export function bearer(request: Request): string | null {
 const TANPA_SESI = { persistSession: false, autoRefreshToken: false } as const;
 
 export function klienPengguna(token: string): SupabaseClient | null {
-  const url = env("NEXT_PUBLIC_SUPABASE_URL");
+  const url = alamatSupabase(env("NEXT_PUBLIC_SUPABASE_URL"));
   const anon = env("NEXT_PUBLIC_SUPABASE_ANON_KEY");
   if (!url || !anon) return null;
   return createClient(url, anon, {
@@ -38,7 +39,7 @@ export function klienPengguna(token: string): SupabaseClient | null {
 }
 
 export function klienAdmin(): SupabaseClient | null {
-  const url = env("NEXT_PUBLIC_SUPABASE_URL");
+  const url = alamatSupabase(env("NEXT_PUBLIC_SUPABASE_URL"));
   const kunci = env("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !kunci) return null;
   return createClient(url, kunci, { auth: TANPA_SESI });

@@ -51,9 +51,11 @@ export async function POST(request: Request) {
     .rpc("quest_bekal", { p_slug: slug, p_group_code: kode })
     .maybeSingle();
   if (error) {
-    return tokenDitolak(status)
-      ? tolak(401, "Sesi berakhir. Masuk lagi.")
-      : tolak(500, "Bekal gagal dimuat.");
+    if (tokenDitolak(status)) return tolak(401, "Sesi berakhir. Masuk lagi.");
+    // Tanpa catatan ini kegagalan di sini tidak terlihat di mana pun: layar
+    // hanya menyembunyikan kartunya.
+    console.error("[quest/bekal] quest_bekal gagal:", status, error.message);
+    return tolak(500, "Bekal gagal dimuat.");
   }
   if (!data) return tolak(404, "Grup quest ini tidak punya bekal.");
 

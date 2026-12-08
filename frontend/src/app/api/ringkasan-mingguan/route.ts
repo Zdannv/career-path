@@ -38,6 +38,7 @@ import { createClient } from "@supabase/supabase-js";
 import { susunEmailRingkasan, type IsiRingkasan } from "@/lib/emailRingkasan";
 import { ROUTES } from "@/lib/routes";
 import { siteUrl } from "@/lib/siteUrl";
+import { alamatSupabase } from "@/lib/supabaseUrl";
 
 export const maxDuration = 60;
 
@@ -99,7 +100,7 @@ async function jalankan(request: Request): Promise<Response> {
     return Response.json({ error: "Tidak berwenang." }, { status: 401 });
   }
 
-  const supabaseUrl = env("NEXT_PUBLIC_SUPABASE_URL");
+  const supabaseUrl = alamatSupabase(env("NEXT_PUBLIC_SUPABASE_URL"));
   const serviceKey = env("SUPABASE_SERVICE_ROLE_KEY");
   const resendKey = env("RESEND_API_KEY");
   const dari = env("EMAIL_FROM");

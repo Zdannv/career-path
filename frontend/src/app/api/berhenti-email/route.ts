@@ -17,12 +17,13 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { tokenSah } from "@/lib/emailMingguan";
+import { alamatSupabase } from "@/lib/supabaseUrl";
 
 export async function POST(request: Request) {
   const token = new URL(request.url).searchParams.get("t");
   if (!tokenSah(token)) return Response.json({ ok: false }, { status: 400 });
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const url = alamatSupabase(process.env.NEXT_PUBLIC_SUPABASE_URL);
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
   if (!url || !anon) return Response.json({ ok: false }, { status: 503 });
 

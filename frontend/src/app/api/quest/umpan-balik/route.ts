@@ -70,9 +70,9 @@ export async function POST(request: Request) {
     .rpc("quest_mentor_konteks", { p_quest_key: key })
     .maybeSingle();
   if (error) {
-    return tokenDitolak(status)
-      ? tolak(401, "Sesi berakhir. Masuk lagi.")
-      : tolak(500, "Jawaban gagal dimuat.");
+    if (tokenDitolak(status)) return tolak(401, "Sesi berakhir. Masuk lagi.");
+    console.error("[quest/umpan-balik] quest_mentor_konteks gagal:", status, error.message);
+    return tolak(500, "Jawaban gagal dimuat.");
   }
   if (!data) return tolak(404, "Quest ini belum punya jawaban.");
 

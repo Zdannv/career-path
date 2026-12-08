@@ -10,8 +10,10 @@
  *
  * Isinya disusun model bahasa sekali per profesi x grup lalu disimpan, jadi
  * hanya orang pertama yang membuka sebuah grup yang menunggu beberapa detik.
- * Kalau bekal tidak tersedia (belum dikonfigurasi, model tidak menjawab,
- * grup tanpa pertanyaan) kartu ini tidak tampil sama sekali.
+ * Kalau bekal memang tidak ada (belum dikonfigurasi, grup tanpa pertanyaan)
+ * kartu ini tidak tampil sama sekali. Kalau server sedang bermasalah atau
+ * model tidak menjawab, kartunya tetap tampil dengan tombol "Coba lagi":
+ * kartu yang hilang diam-diam membuat kegagalan tidak pernah ketahuan.
  *
  * Sejak 0058 istilah di Bekal juga jadi kartu kilat, dan tantangan "Coba
  * sekarang" menjadi tugas Praktikum yang diperiksa reviewer. Sejak 0059
@@ -22,7 +24,14 @@
  */
 
 import { useEffect, useState } from "react";
-import { ChevronDown, ChevronRight, ClipboardCheck, FlaskConical, Sparkles } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  ClipboardCheck,
+  FlaskConical,
+  RotateCw,
+  Sparkles,
+} from "lucide-react";
 import { JudulLangkah, gulirKe } from "@/components/quest/AlurGrup";
 import KartuKilat from "@/components/quest/KartuKilat";
 import { IkonGoogle, IkonYoutube } from "@/components/quest/TipsBanner";
@@ -32,6 +41,7 @@ import type { StatusKilat } from "@/lib/questPraktik";
 type Keadaan =
   | { tahap: "diam" }
   | { tahap: "menyusun" }
+  | { tahap: "gagal" }
   | { tahap: "ada"; bekal: Bekal };
 
 function Judul({ anak }: { anak: string }) {
@@ -64,6 +74,8 @@ export default function BekalQuest({
   onSiap?: (baru: boolean) => void;
 }) {
   const [k, setK] = useState<Keadaan>({ tahap: "diam" });
+  // Naik tiap kali "Coba lagi" ditekan, supaya efek di bawah jalan ulang.
+  const [percobaan, setPercobaan] = useState(0);
   // Kartu "Kilat hari ini" di Beranda menautkan ke sini dengan #kilat.
   const [buka, setBuka] = useState(
     () => awalBuka || (typeof window !== "undefined" && window.location.hash === "#kilat"),
@@ -75,17 +87,53 @@ export default function BekalQuest({
     ambilBekal(slug, kode, () => {
       disusun = true;
       if (!batal) setK({ tahap: "menyusun" });
-    }).then((bekal) => {
+    }).then((hasil) => {
       if (batal) return;
-      setK(bekal ? { tahap: "ada", bekal } : { tahap: "diam" });
-      if (bekal) onSiap?.(disusun);
+      if (hasil.status === "ada") {
+        setK({ tahap: "ada", bekal: hasil.bekal });
+        onSiap?.(disusun);
+      } else {
+        setK({ tahap: hasil.status === "gagal" ? "gagal" : "diam" });
+      }
     });
     return () => {
       batal = true;
     };
-  }, [slug, kode, onSiap]);
+  }, [slug, kode, onSiap, percobaan]);
 
   if (k.tahap === "diam") return null;
+
+  if (k.tahap === "gagal") {
+    return (
+      <div id="kilat" className="scroll-mt-28">
+      {langkah && <JudulLangkah teks={langkah} />}
+      <section
+        aria-label="Bekal dari Navika"
+        className={`rounded-[20px] border border-violet-100 bg-white px-4 py-4 ${langkah ? "" : "mt-4"}`}
+      >
+        <p className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-900">
+          <Sparkles className="size-3.5 text-violet-600" aria-hidden />
+          Bekal belum bisa disiapkan
+        </p>
+        <p className="mt-1 text-[13px] leading-snug text-slate-600">
+          Navika sedang sibuk. Kamu tetap bisa mengerjakan quest di bawah, atau coba lagi
+          sebentar.
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setK({ tahap: "menyusun" });
+            setPercobaan((n) => n + 1);
+          }}
+          className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-violet-200 px-3.5 py-1.5 text-[13px] font-semibold text-violet-700 transition-colors hover:bg-violet-50"
+        >
+          <RotateCw className="size-3.5" aria-hidden />
+          Coba lagi
+        </button>
+      </section>
+      </div>
+    );
+  }
 
   if (k.tahap === "menyusun") {
     return (

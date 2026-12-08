@@ -10,9 +10,14 @@
  * meminta umpan balik: di situlah model bahasa dijalankan, dengan kunci yang
  * tidak pernah sampai ke peramban.
  *
- * Keduanya fitur pelengkap. Kalau migrasinya belum jalan, kuncinya belum
- * dipasang, atau modelnya sedang tidak menjawab, fungsi di sini
- * mengembalikan null dan layar quest tampil seperti sebelumnya.
+ * Keduanya fitur pelengkap. Kalau migrasinya belum jalan atau kuncinya belum
+ * dipasang, layar quest tampil seperti sebelumnya tanpa pesan apa pun.
+ *
+ * Kegagalan sementara diperlakukan lain. Dulu semua kegagalan sama-sama
+ * membuat kartu Bekal hilang diam-diam, dan itulah sebabnya Bekal yang tidak
+ * pernah tersusun di produksi (Desember 2026, lihat lib/supabaseUrl.ts) lama
+ * tidak ketahuan. Sekarang ambilBekal() mengembalikan status "gagal" untuk
+ * galat server dan jaringan, supaya layar bisa menawarkan "Coba lagi".
  */
 
 import type { Bekal, NilaiJawaban, UmpanBalik } from "@/lib/questAi";
@@ -20,20 +25,32 @@ import { supabase } from "@/lib/supabaseClient";
 
 export type { Bekal, NilaiJawaban, UmpanBalik };
 
-async function kirim<T>(alamat: string, badan: unknown): Promise<T | null> {
+/**
+ * Jawaban server yang layak dicoba lagi: galat server, batas laju, waktu
+ * habis. 503 tidak termasuk: itu jawaban rute quest kalau fiturnya memang
+ * belum dipasang, dan mencoba lagi tidak mengubah apa pun.
+ */
+export function galatSementara(status: number): boolean {
+  return status === 429 || (status >= 500 && status !== 503);
+}
+
+type Balasan<T> = { data: T | null; gagal: boolean };
+
+async function kirim<T>(alamat: string, badan: unknown): Promise<Balasan<T>> {
   try {
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;
-    if (!token) return null;
+    if (!token) return { data: null, gagal: false };
     const r = await fetch(alamat, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify(badan),
     });
-    if (!r.ok) return null;
-    return (await r.json()) as T;
+    if (!r.ok) return { data: null, gagal: galatSementara(r.status) };
+    return { data: (await r.json()) as T, gagal: false };
   } catch {
-    return null;
+    // Jaringan putus atau jawabannya bukan JSON.
+    return { data: null, gagal: true };
   }
 }
 
@@ -72,6 +89,15 @@ function sekali<T>(kunci: string, kerja: () => Promise<T>): Promise<T> {
 const sedangMenyusun = new Set<string>();
 const pendengar = new Map<string, Set<() => void>>();
 
+export type HasilBekal =
+  | { status: "ada"; bekal: Bekal }
+  /** Grup ini memang tidak berbekal, atau fiturnya belum dipasang. */
+  | { status: "tidak_ada" }
+  /** Server sedang bermasalah. Layak dicoba lagi. */
+  | { status: "gagal" };
+
+const TIDAK_ADA: HasilBekal = { status: "tidak_ada" };
+
 /**
  * @param saatMenyusun dipanggil kalau bekalnya belum ada dan sedang disusun
  *   server (beberapa detik), supaya layar bisa memberi tahu pengguna.
@@ -80,7 +106,7 @@ export function ambilBekal(
   slug: string,
   kode: string,
   saatMenyusun?: () => void,
-): Promise<Bekal | null> {
+): Promise<HasilBekal> {
   const kunci = `bekal:${slug}:${kode}`;
   // Pemanggil yang datang belakangan ikut diberi tahu, bukan hanya yang
   // memulai permintaannya.
@@ -95,18 +121,21 @@ export function ambilBekal(
         .rpc("quest_bekal", { p_slug: slug, p_group_code: kode })
         .maybeSingle();
       // Nol baris: grup ini memang tidak berbekal (magang, melamar kerja).
-      if (error || !data) return null;
+      if (error || !data) return TIDAK_ADA;
 
       const baris = data as { isi: unknown; konteks: unknown };
       const ada = bekalSah(baris.isi);
       // Konteks hanya ikut kalau bekalnya belum ada, atau bekal lama yang
       // belum punya kriteria praktikum dan perlu disusun ulang sekali (0058).
-      if (ada && !baris.konteks) return ada;
+      if (ada && !baris.konteks) return { status: "ada", bekal: ada };
 
       sedangMenyusun.add(kunci);
       pendengar.get(kunci)?.forEach((f) => f());
-      const baru = await kirim<{ bekal?: unknown }>("/api/quest/bekal", { slug, kode });
-      return bekalSah(baru?.bekal) ?? ada;
+      const balasan = await kirim<{ bekal?: unknown }>("/api/quest/bekal", { slug, kode });
+      // Bekal lama tetap lebih baik daripada pesan gagal.
+      const bekal = bekalSah(balasan.data?.bekal) ?? ada;
+      if (bekal) return { status: "ada", bekal };
+      return balasan.gagal ? { status: "gagal" } : TIDAK_ADA;
     } finally {
       sedangMenyusun.delete(kunci);
       pendengar.delete(kunci);
@@ -131,7 +160,7 @@ export function umpanBalikSah(v: unknown): UmpanBalik | null {
 export function mintaUmpanBalik(key: string): Promise<UmpanBalik | null> {
   return sekali(`mentor:${key}`, async () => {
     const r = await kirim<{ umpan_balik?: unknown }>("/api/quest/umpan-balik", { key });
-    return umpanBalikSah(r?.umpan_balik);
+    return umpanBalikSah(r.data?.umpan_balik);
   });
 }
 

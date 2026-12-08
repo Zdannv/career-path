@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { alamatSupabase } from "@/lib/supabaseUrl";
 
 /**
  * Supabase browser client.
@@ -92,12 +93,12 @@ let client: SupabaseClient | null = null;
 function getClient(): SupabaseClient {
   if (client) return client;
 
-  const supabaseUrl = readEnv(
+  const mentah = readEnv(
     "NEXT_PUBLIC_SUPABASE_URL",
     process.env.NEXT_PUBLIC_SUPABASE_URL
-  )
-    .replace(/\/rest\/v1\/?$/, "")
-    .replace(/\/$/, "");
+  );
+  // Akhiran "/rest/v1" dibuang di satu tempat untuk peramban dan server.
+  const supabaseUrl = alamatSupabase(mentah) ?? mentah;
 
   const supabaseAnonKey = readEnv(
     "NEXT_PUBLIC_SUPABASE_ANON_KEY",
