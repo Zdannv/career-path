@@ -3,10 +3,12 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Mail, Lock, AlertCircle } from "lucide-react";
+import { Mail, Lock, AlertCircle, UserRound } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
 import { pesanAuth } from "@/lib/pesanAuth";
 import { siteUrl } from "@/lib/siteUrl";
+import { NAMA_HINT, galatNama, rapikanNama } from "@/lib/nama";
+import { lacak } from "@/lib/analitik";
 import Image from "next/image";
 import AuthBrandHeader, { AuthFooterMobile } from "@/components/AuthBrandHeader";
 import AuthPageShell from "@/components/AuthPageShell";
@@ -34,14 +36,21 @@ function validatePassword(value: string): string | null {
 export default function DaftarPage() {
   const router = useRouter();
 
+  const [nama, setNama] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [touched, setTouched] = useState({ email: false, password: false, confirm: false });
+  const [touched, setTouched] = useState({
+    nama: false,
+    email: false,
+    password: false,
+    confirm: false,
+  });
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [emailTaken, setEmailTaken] = useState(false);
 
+  const namaError = galatNama(nama);
   const emailError = emailTaken
     ? "Email ini sudah terdaftar. Coba masuk atau gunakan email lain."
     : validateEmail(email);
@@ -52,29 +61,37 @@ export default function DaftarPage() {
 
   // Errors only surface after a field is left or the form is submitted, so a
   // pristine form still shows the neutral state from the design.
+  const shownNamaError = touched.nama ? namaError : null;
   const shownEmailError = touched.email ? emailError : null;
   // Kata sandi dinilai begitu ada yang diketik, tidak menunggu kolomnya
   // ditinggalkan: syaratnya sudah tertulis di bawah kolom, jadi pengguna perlu
   // tahu saat itu juga bahwa yang diketiknya belum memenuhi.
   const shownPasswordError = touched.password || password.length > 0 ? passwordError : null;
   const shownConfirmError = touched.confirm ? confirmError : null;
-  const hasVisibleError = Boolean(shownEmailError || shownPasswordError || shownConfirmError);
+  const hasVisibleError = Boolean(
+    shownNamaError || shownEmailError || shownPasswordError || shownConfirmError
+  );
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    setTouched({ email: true, password: true, confirm: true });
+    setTouched({ nama: true, email: true, password: true, confirm: true });
     setFormError(null);
 
-    if (emailError || passwordError || confirmError) return;
+    if (namaError || emailError || passwordError || confirmError) return;
 
     setSubmitting(true);
     try {
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
-        // Setelah verifikasi, pengguna baru langsung masuk ke onboarding —
-        // itu langkah berikutnya yang memang harus dia kerjakan.
-        options: { emailRedirectTo: siteUrl("/onboarding") },
+        options: {
+          // Setelah verifikasi, pengguna baru langsung masuk ke onboarding —
+          // itu langkah berikutnya yang memang harus dia kerjakan.
+          emailRedirectTo: siteUrl("/onboarding"),
+          // Nama lengkap ikut tersimpan di akun sejak pendaftaran. Onboarding
+          // menyalinnya ke profil; sapaan dan sertifikat membacanya dari sana.
+          data: { full_name: rapikanNama(nama) },
+        },
       });
 
       if (error) {
@@ -93,6 +110,7 @@ export default function DaftarPage() {
         return;
       }
 
+      lacak("daftar_berhasil");
       router.push(`/verifikasi?email=${encodeURIComponent(email.trim())}`);
     } catch (err) {
       setFormError(
@@ -133,6 +151,19 @@ export default function DaftarPage() {
             </p>
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4 sm:mt-8" noValidate>
+              <AuthField
+                label="Nama Lengkap"
+                icon={UserRound}
+                type="text"
+                value={nama}
+                onChange={setNama}
+                onBlur={() => setTouched((t) => ({ ...t, nama: true }))}
+                placeholder="Nama lengkap Kamu"
+                autoComplete="name"
+                hint={NAMA_HINT}
+                error={shownNamaError}
+              />
+
               <AuthField
                 label="Email"
                 icon={Mail}

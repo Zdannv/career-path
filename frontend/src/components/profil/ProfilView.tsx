@@ -393,14 +393,18 @@ export default function ProfilView() {
         ) : tab === "profil" ? (
           <section className="mt-6 space-y-6">
             <div>
-              <Label judul="Nama Kamu" catatan="Ini akan ditampilkan di samping Avatar Kamu" />
+              <Label
+                judul="Nama Lengkap"
+                catatan="Dipakai untuk menyapamu dan dicetak di sertifikat. Tulis sesuai identitas."
+              />
               <input
                 type="text"
                 value={nama}
                 maxLength={60}
                 onChange={(e) => setNama(e.target.value)}
-                placeholder="Ketik Nama Kamu"
-                aria-label="Nama Kamu"
+                placeholder="Nama lengkap Kamu"
+                aria-label="Nama Lengkap"
+                autoComplete="name"
                 className="mt-3 w-full rounded-full border border-slate-200 px-4 py-3 text-[14.5px] text-slate-900 outline-none placeholder:text-slate-400 focus:border-violet-400"
               />
             </div>

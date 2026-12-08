@@ -32,6 +32,8 @@ import {
   type LevelCode,
   type GraduationStatus,
 } from "@/lib/education";
+import { NAMA_HINT, NAMA_MAKS, galatNama, rapikanNama } from "@/lib/nama";
+import { lacak } from "@/lib/analitik";
 
 /** Judul langkah dipakai dua kali: di kartu progres dan di stepper desktop. */
 const STEPS: StepMeta[] = [
@@ -71,6 +73,11 @@ export default function OnboardingPage() {
   const [tutupDitolak, setTutupDitolak] = useState(false);
 
   const [step, setStep] = useState<0 | 1 | 2 | 3 | 4>(0);
+  // Nama lengkap dari pendaftaran. Kosong untuk akun yang dibuat sebelum
+  // pendaftaran menanyakannya: hanya akun seperti itu yang ditanya di sini.
+  const [namaAkun, setNamaAkun] = useState("");
+  const [nama, setNama] = useState("");
+  const [namaDisentuh, setNamaDisentuh] = useState(false);
   const [level, setLevel] = useState<LevelCode | null>(null);
   // Status dijawab lewat satu kotak centang "Ya, sudah lulus": tidak dicentang
   // berarti masih studi, jadi nilai awalnya bukan kosong.
@@ -114,6 +121,7 @@ export default function OnboardingPage() {
       }
       if (!alive) return;
       setUserId(data.session.user.id);
+      setNamaAkun(rapikanNama(String(data.session.user.user_metadata?.full_name ?? "")));
 
       try {
         const [lv, rl, sk] = await Promise.all([
@@ -174,8 +182,12 @@ export default function OnboardingPage() {
     setSemester(null);
   }, []);
 
+  const perluNama = namaAkun === "";
+  const namaError = perluNama ? galatNama(nama) : null;
+
   // ── syarat lanjut per langkah ─────────────────────────────────────────────
   const step1Complete =
+    namaError === null &&
     level !== null &&
     (majorKind === null ||
       (majorKind === "smk_concentration" && smkConcentrationId !== null) ||
@@ -229,6 +241,7 @@ export default function OnboardingPage() {
 
   /** Ringkasan yang sama di layar review dan layar selesai. */
   const summaryRows = () => [
+    ...(perluNama ? [{ label: "Nama Lengkap", value: rapikanNama(nama) || "-" }] : []),
     { label: "Jenjang Pendidikan", value: labelOf(level) },
     { label: "Jurusan / Program Studi", value: majorLabel() },
     {
@@ -252,7 +265,11 @@ export default function OnboardingPage() {
         smkConcentrationId,
         studyProgramId: studyProgram.id,
         studyProgramCustom: studyProgram.custom ? studyProgram.label : null,
+        // Nama dari pendaftaran disalin ke profil di sini, supaya profil jadi
+        // satu-satunya tempat nama itu dibaca dan diubah.
+        fullName: namaAkun || rapikanNama(nama),
       });
+      lacak("onboarding_selesai");
       setStep(4);
     } catch (err) {
       setSaveError(
@@ -409,6 +426,36 @@ export default function OnboardingPage() {
               <div className="flex-1 space-y-8 py-7 lg:px-6">
                 {step === 1 && (
                   <>
+                    {perluNama && (
+                      <div className="border-b border-slate-200 pb-7">
+                        <label
+                          htmlFor="nama-lengkap"
+                          className="block text-lg font-bold text-slate-900 sm:text-xl"
+                        >
+                          Nama lengkap
+                        </label>
+                        <p id="nama-lengkap-ket" className="mt-1 text-sm text-[#525252]">
+                          {NAMA_HINT}
+                        </p>
+                        <input
+                          id="nama-lengkap"
+                          type="text"
+                          value={nama}
+                          maxLength={NAMA_MAKS}
+                          autoComplete="name"
+                          onChange={(e) => setNama(e.target.value)}
+                          onBlur={() => setNamaDisentuh(true)}
+                          aria-describedby="nama-lengkap-ket"
+                          aria-invalid={namaDisentuh && namaError !== null}
+                          placeholder="Nama lengkap Kamu"
+                          className="mt-4 w-full rounded-full border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#7033FF]"
+                        />
+                        {namaDisentuh && namaError && (
+                          <p className="mt-2 text-sm text-[#E54B4F]">{namaError}</p>
+                        )}
+                      </div>
+                    )}
+
                     <ChipGroup
                       name="jenjang"
                       legend="Jenjang pendidikan saat ini"

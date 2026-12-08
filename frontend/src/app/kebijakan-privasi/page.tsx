@@ -32,6 +32,11 @@ export const metadata: Metadata = {
  * halaman verifikasi PUBLIK (/sertifikat/<kode>, tanpa login) yang memuat
  * nama pemilik. Kalau yang tampil di halaman itu bertambah, bagian 2 dan 4
  * wajib diperbarui dulu.
+ *
+ * Desember 2026: nama lengkap diminta saat mendaftar (dipakai di sapaan dan
+ * sertifikat). Analitik (PostHog) dibatasi di lib/analitik.ts: anonim, tanpa
+ * klik, tanpa rekaman sesi, tanpa cookie, alamat tanpa query dan hash. Kalau
+ * batas itu dilonggarkan, bagian 2 dan 4 wajib diperbarui dulu.
  */
 const BAGIAN: BagianLegal[] = [
   {
@@ -65,7 +70,8 @@ const BAGIAN: BagianLegal[] = [
             bentuk terenkripsi (hash) dan tidak bisa dibaca oleh siapa pun, termasuk tim kami.
           </li>
           <li>
-            <strong>Data profil:</strong> nama dan foto profil, kalau Kamu mengisinya.
+            <strong>Data profil:</strong> nama lengkap, yang Kamu isi saat mendaftar dan bisa
+            Kamu ubah di Profil, serta foto profil kalau Kamu mengunggahnya.
           </li>
           <li>
             <strong>Data pendidikan:</strong> jenjang, jurusan atau program studi, status
@@ -184,8 +190,10 @@ const BAGIAN: BagianLegal[] = [
             pribadi di kolom jawaban quest.
           </li>
           <li>
-            <strong>Layanan analitik:</strong> mencatat kunjungan halaman untuk memahami pemakaian
-            secara umum.
+            <strong>Layanan analitik:</strong> mencatat halaman yang dibuka dan tonggak pemakaian
+            (misalnya onboarding selesai atau quest selesai) untuk memahami pemakaian secara
+            umum. Catatannya anonim: tanpa nama, email, isi jawaban, atau rekaman layar, dan
+            tanpa cookie.
           </li>
         </ul>
         <p>

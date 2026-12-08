@@ -7,6 +7,7 @@
  */
 
 import { supabase } from "@/lib/supabaseClient";
+import { rapikanNama } from "@/lib/nama";
 
 export type LevelCode = "SMP" | "SMA" | "SMK" | "D1" | "D2" | "D3" | "D4" | "S1" | "S2" | "S3";
 export type GraduationStatus = "sedang_studi" | "sudah_lulus";
@@ -193,6 +194,11 @@ export type EducationInput = {
   smkConcentrationId?: number | null;
   studyProgramId?: number | null;
   studyProgramCustom?: string | null;
+  /**
+   * Nama lengkap, kalau onboarding memegangnya (dari akun atau baru diisi).
+   * Kosong berarti kolom nama di profil tidak disentuh.
+   */
+  fullName?: string | null;
 };
 
 /**
@@ -233,6 +239,9 @@ export async function saveEducation(userId: string, input: EducationInput): Prom
         ? input.studyProgramCustom?.trim() || null
         : null,
     onboarding_completed_at: new Date().toISOString(),
+    // Hanya ikut disimpan kalau ada isinya: nama yang sudah tersimpan tidak
+    // boleh terhapus hanya karena onboarding tidak menanyakannya lagi.
+    ...(rapikanNama(input.fullName) ? { full_name: rapikanNama(input.fullName) } : {}),
   };
 
   const { data, error } = await supabase
