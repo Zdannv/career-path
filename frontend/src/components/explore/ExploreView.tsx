@@ -14,11 +14,16 @@
  *   belum keduanya   Career Discovery + paling diminati + program studi
  *   profesi saja     kartu journey + ajakan Career DNA + dua baris yang sama
  *   DNA saja         profesi disimpan + DNA Kamu + sub-industri + match + aktivitas
- *   sudah keduanya   kartu journey + profesi disimpan + DNA Kamu + quest
- *                    minggu ini + sub-industri + dua dari tiga baris kartu
+ *   sudah keduanya   kartu journey + profesi disimpan + DNA Kamu + sub-industri
+ *                    + dua dari tiga baris kartu
  *
  * "Paling Diminati tahun ini" tampil di semua keadaan sebagai daftar ringkas
  * (desain In Review), bukan lagi deretan kartu.
+ *
+ * Desember 2026: banner "Quest Minggu ini" dilepas dari sini. Explore adalah
+ * layar untuk mencari profesi; quest yang perlu dikerjakan sudah menjadi isi
+ * utama Beranda dan punya tabnya sendiri, jadi banner itu jalan ketiga ke
+ * tempat yang sama.
  */
 
 import { useMemo } from "react";
@@ -27,8 +32,8 @@ import type {
   ExploreState,
   ScoredCard,
   SubIndustriRekomendasi,
-  WeeklyQuest,
 } from "@/lib/explore";
+import type { LevelXp } from "@/lib/roadmapJourney";
 import { AppBottomNav, AppTopNav } from "@/components/explore/AppNav";
 import CardRow from "@/components/explore/CardRow";
 import CareerCard from "@/components/explore/CareerCard";
@@ -39,7 +44,6 @@ import {
   DemandList,
   DnaKamuCard,
   ProfesiDisimpanBar,
-  QuestBanner,
   SubIndustriCard,
   type DnaKelompok,
 } from "@/components/explore/BlokReview";
@@ -47,6 +51,8 @@ import { ROUTES } from "@/lib/routes";
 import { InsightIndustriCard } from "@/components/insight/InsightView";
 
 export type BarisKode = "demand" | "study" | "match" | "activity";
+/** Baris yang digambar sebagai deretan kartu. "demand" tampil sebagai daftar ringkas. */
+type BarisKartu = Exclude<BarisKode, "demand">;
 
 export type ExploreData = {
   state: ExploreState;
@@ -54,9 +60,10 @@ export type ExploreData = {
   study: ScoredCard[];
   match: ScoredCard[];
   activity: ScoredCard[];
-  quests: WeeklyQuest[];
   /** Kode tahap Journey yang sedang berjalan, untuk gambar kartu profesi. */
   tahap: string | null;
+  /** Level XP dari roadmap_state(), sumber yang sama dengan kartu Roadmap. */
+  level: LevelXp | null;
   /** Jumlah profesi simpanan (0048). */
   disimpan: number;
   subIndustri: SubIndustriRekomendasi[];
@@ -85,8 +92,8 @@ export function barisDibutuhkan(state: ExploreState): Set<BarisKode> {
  * acaknya benar-benar acak, isinya berganti tiap kali komponen ini dirender
  * ulang dan pengguna melihat baris berganti sendiri saat menggulir.
  */
-export function pilihDuaBaris(seed: number, hariEpoch?: number): BarisKode[] {
-  const semua: BarisKode[] = ["study", "match", "activity"];
+export function pilihDuaBaris(seed: number, hariEpoch?: number): BarisKartu[] {
+  const semua: BarisKartu[] = ["study", "match", "activity"];
   const hari = hariEpoch ?? Math.floor(Date.now() / 86_400_000);
   const a = (hari + seed) % semua.length;
   const b = (a + 1 + ((hari + seed) % (semua.length - 1))) % semua.length;
@@ -101,9 +108,9 @@ export default function ExploreView({
   /** Hanya diisi oleh harness verifikasi supaya pilihan barisnya bisa ditebak. */
   hariEpoch?: number;
 }) {
-  const { state, demand, study, match, activity, quests, tahap, disimpan, subIndustri, dna } = data;
+  const { state, demand, study, match, activity, tahap, level, disimpan, subIndustri, dna } = data;
 
-  const barisTerpilih = useMemo<BarisKode[]>(() => {
+  const barisTerpilih = useMemo<BarisKartu[]>(() => {
     if (state.has_dna && state.has_career) {
       return pilihDuaBaris(state.career_id ?? 0, hariEpoch);
     }
@@ -111,20 +118,7 @@ export default function ExploreView({
     return ["study"];
   }, [state, hariEpoch]);
 
-  const baris: Record<BarisKode, React.ReactNode> = {
-    demand: (
-      <CardRow
-        key="demand"
-        title="Paling Diminati tahun ini 🔥"
-        href="/explore/daftar/paling-diminati"
-        isEmpty={demand.length === 0}
-        emptyLabel="Data permintaan pasar belum tersedia."
-      >
-        {demand.map((c) => (
-          <CareerCard key={c.career_id} card={c} />
-        ))}
-      </CardRow>
-    ),
+  const baris: Record<BarisKartu, React.ReactNode> = {
     study: (
       <CardRow
         key="study"
@@ -188,11 +182,7 @@ export default function ExploreView({
           <div className="flex flex-col gap-4">
             <GreetingHeader name={state.full_name} avatarUrl={state.avatar_url} />
             {state.has_career && state.career_name ? (
-              <JourneyCard
-                careerName={state.career_name}
-                percent={Math.round(Number(state.percent_done ?? 0))}
-                tahap={tahap}
-              />
+              <JourneyCard careerName={state.career_name} tahap={tahap} level={level} />
             ) : (
               // Career Discovery hanya mengajak yang benar-benar belum mulai.
               // Yang pengisiannya tertunda di tengah jalan tidak perlu diajak
@@ -219,11 +209,6 @@ export default function ExploreView({
 
             {disimpan > 0 && <ProfesiDisimpanBar jumlah={disimpan} />}
             {state.has_dna && <DnaKamuCard kelompok={dna} />}
-            {state.has_career && quests.length > 0 && (
-              <QuestBanner jumlah={quests[0]?.total ?? quests.length} />
-            )}
-
-
           </div>
         </div>
 

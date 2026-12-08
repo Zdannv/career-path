@@ -5,17 +5,16 @@
  *
  *   ProfesiDisimpanBar   pita biru "Profesi Disimpan · N Profesi"
  *   DnaKamuCard          "Lihat kembali pilihan atribut DNA", membuka sheet DNA Kamu
- *   QuestBanner          "Quest Minggu ini · N Quest"
  *   SubIndustriCard      Rekomendasi Sub-Industri berdasarkan atribut DNA
  *   DemandList           "Paling Diminati tahun ini" versi daftar ringkas
  *
- * Datanya dari 0048 (simpanan dan sub-industri), dna_options/dna_progress
- * (DNA Kamu), dan quest_minggu_ini (0036).
+ * Datanya dari 0048 (simpanan dan sub-industri) dan dna_options/dna_progress
+ * (DNA Kamu).
  */
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Bookmark, Building2, ChevronRight, Dna, ScrollText, X } from "lucide-react";
+import { ArrowRight, Bookmark, Building2, ChevronRight, Dna, X } from "lucide-react";
 import type { CareerCard, SubIndustriRekomendasi } from "@/lib/explore";
 import { ROUTES, profesiPath } from "@/lib/routes";
 import { kelasChipSkor } from "@/lib/bandSkor";
@@ -110,28 +109,6 @@ export function DnaKamuCard({ kelompok }: { kelompok: DnaKelompok[] }) {
         </div>
       )}
     </>
-  );
-}
-
-export function QuestBanner({ jumlah }: { jumlah: number }) {
-  return (
-    <Link
-      href={ROUTES.quest}
-      className="relative flex items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-[#2563EB] to-[#4F46E5] p-4 text-white transition-opacity hover:opacity-95"
-    >
-      <span className="min-w-0 flex-1">
-        <span className="block text-[16px] font-bold">Quest Minggu ini</span>
-        <span className="mt-1 block text-[13px] leading-snug text-white/85">
-          Selesaikan quest dan kenali lebih dalam profesi pilihanmu.
-        </span>
-        <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12.5px] font-semibold text-blue-700">
-          {jumlah} Quest <ArrowRight className="size-3.5" aria-hidden />
-        </span>
-      </span>
-      <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/15">
-        <ScrollText className="size-7" aria-hidden />
-      </span>
-    </Link>
   );
 }
 

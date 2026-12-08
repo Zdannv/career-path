@@ -12,7 +12,7 @@
  * untuk hal yang sama adalah cara tercepat membuat layar ini salah tampil.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import {
   countDisimpan,
@@ -22,12 +22,11 @@ import {
   getExploreState,
   getSubIndustri,
   getTopDemand,
-  getWeeklyQuests,
 } from "@/lib/explore";
 import { getDnaProgress, getDnaSteps } from "@/lib/careerDna";
 import type { DnaKelompok } from "@/components/explore/BlokReview";
 import RequireAuth from "@/components/RequireAuth";
-import { ambilRoadmapState } from "@/lib/roadmapJourney";
+import { ambilRoadmapState, levelDariState } from "@/lib/roadmapJourney";
 import ExploreView, {
   barisDibutuhkan,
   type ExploreData,
@@ -42,41 +41,67 @@ async function ambilDnaKamu(): Promise<DnaKelompok[]> {
   }));
 }
 
+/** Seluruh data Explore untuk pengguna yang sedang masuk. NULL: profil tidak terbaca. */
+async function ambilExplore(): Promise<ExploreData | null> {
+  const state = await getExploreState();
+  if (!state) return null;
+
+  const perlu = barisDibutuhkan(state);
+  const [demand, study, match, activity, roadmap, disimpan, subIndustri, dna] = await Promise.all([
+    perlu.has("demand") ? getTopDemand(12) : Promise.resolve([]),
+    perlu.has("study") ? getByStudy(12) : Promise.resolve([]),
+    perlu.has("match") ? getByMatch(12) : Promise.resolve([]),
+    perlu.has("activity") ? getByActivity(12) : Promise.resolve([]),
+    // Kartu profesi membaca dua hal dari sini: tahap Journey yang sedang
+    // berjalan (untuk gambarnya) dan level XP, sama dengan kartu di Roadmap.
+    state.has_career ? ambilRoadmapState().catch(() => null) : Promise.resolve(null),
+    countDisimpan(),
+    state.has_dna ? getSubIndustri(1).catch(() => []) : Promise.resolve([]),
+    state.has_dna ? ambilDnaKamu().catch(() => []) : Promise.resolve([]),
+  ]);
+
+  return {
+    state,
+    demand,
+    study,
+    match,
+    activity,
+    // Tahap pertama yang belum selesai, sama dengan yang dibuka Journey.
+    tahap: roadmap?.tahap.find((t) => t.status !== "SELESAI")?.kode ?? null,
+    level: levelDariState(roadmap),
+    disimpan,
+    subIndustri,
+    dna,
+  };
+}
+
 function ExploreIsi() {
   const [memuat, setMemuat] = useState(true);
   const [data, setData] = useState<ExploreData | null>(null);
 
-  const muat = useCallback(async () => {
-    const state = await getExploreState();
-    if (!state) {
-      setData(null);
-      setMemuat(false);
-      return;
-    }
-
-    const perlu = barisDibutuhkan(state);
-    const [demand, study, match, activity, quests, roadmap, disimpan, subIndustri, dna] = await Promise.all([
-      perlu.has("demand") ? getTopDemand(12) : Promise.resolve([]),
-      perlu.has("study") ? getByStudy(12) : Promise.resolve([]),
-      perlu.has("match") ? getByMatch(12) : Promise.resolve([]),
-      perlu.has("activity") ? getByActivity(12) : Promise.resolve([]),
-      state.has_career ? getWeeklyQuests(3) : Promise.resolve([]),
-      // Gambar kartu profesi mengikuti tahap Journey yang sedang berjalan:
-      // tahap pertama yang belum selesai, sama dengan yang dibuka Journey.
-      state.has_career ? ambilRoadmapState().catch(() => null) : Promise.resolve(null),
-      countDisimpan(),
-      state.has_dna ? getSubIndustri(1).catch(() => []) : Promise.resolve([]),
-      state.has_dna ? ambilDnaKamu().catch(() => []) : Promise.resolve([]),
-    ]);
-    const tahap = roadmap?.tahap.find((t) => t.status !== "SELESAI")?.kode ?? null;
-
-    setData({ state, demand, study, match, activity, quests, tahap, disimpan, subIndustri, dna });
-    setMemuat(false);
+  useEffect(() => {
+    let batal = false;
+    ambilExplore()
+      .catch(() => null)
+      .then((d) => {
+        if (batal) return;
+        setData(d);
+        setMemuat(false);
+      });
+    return () => {
+      batal = true;
+    };
   }, []);
 
-  useEffect(() => {
-    void muat();
-  }, [muat]);
+  function cobaLagi() {
+    setMemuat(true);
+    void ambilExplore()
+      .catch(() => null)
+      .then((d) => {
+        setData(d);
+        setMemuat(false);
+      });
+  }
 
   if (memuat) {
     return (
@@ -96,10 +121,8 @@ function ExploreIsi() {
           onboarding-nya.
         </p>
         <button
-          onClick={() => {
-            setMemuat(true);
-            void muat();
-          }}
+          type="button"
+          onClick={cobaLagi}
           className="mt-1 rounded-full bg-violet-600 px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-violet-700"
         >
           Coba lagi

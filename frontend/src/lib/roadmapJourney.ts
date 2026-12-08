@@ -50,6 +50,41 @@ export type RoadmapState = {
   tahap: Tahap[];
 };
 
+/**
+ * Level XP pengguna, dalam bentuk yang dipakai semua kartu profesi.
+ *
+ * Roadmap, Explore, dan Beranda sama-sama menampilkan level. Ketiganya harus
+ * membaca dari sini (roadmap_state -> xp_pengguna), bukan menulis angkanya
+ * sendiri: kartu Explore dulu menulis "Level 1" sebagai teks tetap dan
+ * persennya dari tabel progres lama, sehingga berbeda dengan Roadmap.
+ */
+export type LevelXp = {
+  nama: string | null;
+  totalXp: number;
+  /** NULL di level tertinggi: tidak ada ambang berikutnya. */
+  nextXp: number | null;
+  /** 0-100, jarak dari ambang level ini ke ambang berikutnya. */
+  persen: number;
+};
+
+export function levelDariState(s: RoadmapState | null | undefined): LevelXp | null {
+  if (!s || !s.has_career) return null;
+  const total = Number(s.total_xp ?? 0);
+  const bawah = Number(s.min_xp ?? 0);
+  const atas = s.next_xp == null ? null : Number(s.next_xp);
+  const persen =
+    atas == null
+      ? 100
+      : Math.max(0, Math.min(100, ((total - bawah) / Math.max(atas - bawah, 1)) * 100));
+  return { nama: s.level_name, totalXp: total, nextXp: atas, persen };
+}
+
+/** "Level 5 · 1250/1300 XP", atau tanpa ambang di level tertinggi. */
+export function teksLevel(l: LevelXp): string {
+  const xp = l.nextXp == null ? `${l.totalXp} XP` : `${l.totalXp}/${l.nextXp} XP`;
+  return `Level ${l.nama ?? "1"} · ${xp}`;
+}
+
 export type StatusItem = "BELUM_MULAI" | "BERLANGSUNG" | "SELESAI";
 
 export type JenisLangkah =

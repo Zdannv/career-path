@@ -23,6 +23,15 @@
  * Keadaan pengguna mengikuti explore_state(), sumber yang sama dengan Explore.
  * Yang belum memilih profesi tetap mendapat pintu Career Discovery di sini,
  * jadi menjadikan Beranda layar pertama tidak menyembunyikan langkah awalnya.
+ *
+ * Desember 2026:
+ *   - Kartu profesi besar ("Lanjutkan journey") dilepas dari sini. Kartu yang
+ *     sama sudah ada di Explore, dan versi lengkapnya di Roadmap; di Beranda
+ *     ia hanya mendorong blok lain ke bawah. Gantinya satu baris ringkas di
+ *     bawah sapaan: profesi yang dituju dan level, menaut ke Roadmap.
+ *   - Target di pita pekan mengikuti rencana waktu (roadmap_waktu, 0062):
+ *     kalau untuk lulus tepat waktu perlu dua quest per pekan, pita ini
+ *     menulis dua, bukan selalu satu.
  */
 
 import { useCallback, useEffect, useState } from "react";
@@ -39,11 +48,11 @@ import {
   Loader2,
   Mail,
   RefreshCw,
+  Target,
   Timer,
   Zap,
 } from "lucide-react";
 import { AppBottomNav, AppTopNav } from "@/components/explore/AppNav";
-import JourneyCard from "@/components/explore/JourneyCard";
 import PromoBanner from "@/components/explore/PromoBanner";
 import { ambilPekan, hariKePekan, type Pekan } from "@/lib/beranda";
 import { ambilCheckin, type CheckinState } from "@/lib/checkin";
@@ -61,13 +70,23 @@ import { ambilPortofolioRingkas, type Portofolio } from "@/lib/portofolio";
 import { AVATAR_BAWAAN, inisial } from "@/lib/profil";
 import { ambilStreak, pesanGalat, rentangMenit, type JenisGrup, type Streak } from "@/lib/quest";
 import { ambilKilatHarian, type KilatHarian } from "@/lib/questPraktik";
-import { ambilRoadmapState } from "@/lib/roadmapJourney";
+import {
+  ambilRoadmapState,
+  ambilRoadmapWaktu,
+  levelDariState,
+  teksLevel,
+  type LevelXp,
+  type RoadmapWaktu,
+} from "@/lib/roadmapJourney";
 import { ROUTES, daftarBarisPath, questGrupPath } from "@/lib/routes";
 
 type Data = {
   state: ExploreState;
   quests: WeeklyQuest[];
-  tahap: string | null;
+  /** Level XP dari roadmap_state(), sumber yang sama dengan Roadmap dan Explore. */
+  level: LevelXp | null;
+  /** Rencana waktu (0062). NULL: belum terpasang, target pekan kembali ke 1. */
+  waktu: RoadmapWaktu | null;
   pekan: Pekan | null;
   /** NULL: fiturnya belum terpasang atau gagal dimuat, bloknya disembunyikan. */
   peluang: Peluang[] | null;
@@ -214,11 +233,37 @@ function KartuKilatHarian({ k, streak }: { k: KilatHarian; streak: Streak | null
 const HARI = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 
 /**
+ * Quest per pekan menurut rencana waktu. Dibulatkan ke atas supaya yang
+ * mengikutinya tidak tertinggal; 1 kalau rencananya belum ada atau pengguna
+ * sudah lulus (tidak ada tenggat).
+ */
+function targetPekan(w: RoadmapWaktu | null): number {
+  if (!w || !w.sedang_studi || !w.laju_perlu) return 1;
+  return Math.max(1, Math.ceil(w.laju_perlu));
+}
+
+/** Kalimat di bawah judul pita pekan. */
+function pesanPekan(p: Pekan, target: number): string {
+  const n = p.n_selesai;
+  if (target > 1) {
+    if (n >= target) return `${n} quest selesai pekan ini. Target ${target} quest tercapai.`;
+    if (n > 0) {
+      return `${n} dari ${target} quest pekan ini. Rangkaian pekanmu sudah aman; ${target - n} lagi supaya sesuai rencana lulusmu.`;
+    }
+    return `Target pekan ini ${target} quest, dihitung dari rencana waktumu. Satu quest sudah cukup untuk menjaga rangkaian.`;
+  }
+  if (p.minggu_ini) return `${n} quest selesai pekan ini. Pekan ini sudah aman.`;
+  return p.minggu_beruntun > 0
+    ? "Selesaikan 1 quest sebelum Minggu supaya rangkaiannya tidak putus."
+    : "Selesaikan 1 quest pekan ini, lalu ulangi pekan depan.";
+}
+
+/**
  * Kemajuan pekan ini. Hitungannya per pekan, bukan per hari: quest di sini
  * butuh 10-20 menit membaca dan menulis, jadi irama yang wajar dijaga adalah
  * minimal satu tiap pekan. Api harian tetap ada di layar Quest dan Progress.
  */
-function PitaPekan({ p }: { p: Pekan }) {
+function PitaPekan({ p, target }: { p: Pekan; target: number }) {
   const hariIni = hariKePekan(p.senin);
   const menyala = p.minggu_beruntun > 0;
   return (
@@ -239,12 +284,16 @@ function PitaPekan({ p }: { p: Pekan }) {
           <p className="text-[15px] font-bold text-slate-900">
             {menyala ? `${p.minggu_beruntun} pekan beruntun` : "Mulai pekan pertamamu"}
           </p>
-          <p className="mt-0.5 text-[12.5px] text-slate-600">
-            {p.minggu_ini
-              ? `${p.n_selesai} quest selesai pekan ini. Pekan ini sudah aman.`
-              : menyala
-                ? "Selesaikan 1 quest sebelum Minggu supaya rangkaiannya tidak putus."
-                : "Selesaikan 1 quest pekan ini, lalu ulangi pekan depan."}
+          <p className="mt-0.5 text-[12.5px] leading-snug text-slate-600">
+            {pesanPekan(p, target)}
+            {target > 1 && (
+              <>
+                {" "}
+                <Link href={ROUTES.roadmap} className="font-semibold text-violet-700">
+                  Lihat rencana
+                </Link>
+              </>
+            )}
           </p>
         </div>
       </div>
@@ -437,9 +486,10 @@ export default function BerandaView() {
     const state = await getExploreState();
     if (!state) return null;
 
-    const [quests, roadmap, pekan, peluang, checkin, portofolio, email, kilat, streak] = await Promise.all([
+    const [quests, roadmap, waktu, pekan, peluang, checkin, portofolio, email, kilat, streak] = await Promise.all([
       state.has_career ? getWeeklyQuests(3) : Promise.resolve([]),
       state.has_career ? ambilRoadmapState().catch(() => null) : Promise.resolve(null),
+      state.has_career ? ambilRoadmapWaktu() : Promise.resolve(null),
       ambilPekan(),
       ambilPeluang().catch(() => null),
       ambilCheckin().catch(() => null),
@@ -452,8 +502,8 @@ export default function BerandaView() {
     return {
       state,
       quests,
-      // Sama dengan Explore: tahap pertama yang belum selesai.
-      tahap: roadmap?.tahap.find((t) => t.status !== "SELESAI")?.kode ?? null,
+      level: levelDariState(roadmap),
+      waktu,
       pekan,
       peluang,
       checkin,
@@ -508,6 +558,21 @@ export default function BerandaView() {
               Halo, {s?.full_name?.split(" ")[0] ?? "Sobat"}
             </h1>
             <p className="mt-1 text-[14px] text-slate-500">Ini yang perlu Kamu kerjakan minggu ini</p>
+            {s?.has_career && s.career_name && (
+              <Link
+                href={ROUTES.roadmap}
+                className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full bg-violet-50 py-1.5 pl-2.5 pr-2 text-[12.5px] text-violet-900 transition-colors hover:bg-violet-100"
+              >
+                <Target className="size-4 shrink-0 text-violet-600" aria-hidden />
+                <span className="min-w-0 truncate">
+                  Menuju <span className="font-semibold">{s.career_name}</span>
+                </span>
+                {data?.level && (
+                  <span className="shrink-0 text-violet-700">· {teksLevel(data.level)}</span>
+                )}
+                <ChevronRight className="size-4 shrink-0 text-violet-500" aria-hidden />
+              </Link>
+            )}
           </div>
           {/* Sama dengan Explore: avatar adalah pintu ke layar Profile. */}
           <Link
@@ -595,17 +660,9 @@ export default function BerandaView() {
                     </section>
                   )}
 
-                  {data.pekan && <PitaPekan p={data.pekan} />}
+                  {data.pekan && <PitaPekan p={data.pekan} target={targetPekan(data.waktu)} />}
 
                   {data.kilat && <KartuKilatHarian k={data.kilat} streak={data.streak} />}
-
-                  {s.career_name && (
-                    <JourneyCard
-                      careerName={s.career_name}
-                      percent={Math.round(Number(s.percent_done ?? 0))}
-                      tahap={data.tahap}
-                    />
-                  )}
                 </>
               ) : s.has_dna ? (
                 // Career DNA sudah selesai, tinggal memilih: rekomendasinya ada
