@@ -12,6 +12,7 @@
  */
 
 import { supabase } from "@/lib/supabaseClient";
+import { lacak } from "@/lib/analitik";
 
 export type DnaAttributeOption = {
   code: string;
@@ -116,5 +117,6 @@ export async function saveDnaStep(
 
 export async function completeDna(): Promise<{ error: string | null }> {
   const { error } = await supabase.rpc("complete_dna");
+  if (!error) lacak("dna_selesai");
   return { error: error?.message ?? null };
 }

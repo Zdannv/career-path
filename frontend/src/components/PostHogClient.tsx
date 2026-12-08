@@ -1,18 +1,18 @@
 "use client";
 
+/**
+ * Menyalakan analitik sekali di akar aplikasi.
+ *
+ * Aturan apa yang dicatat dan apa yang tidak ada di lib/analitik.ts. Tanpa
+ * NEXT_PUBLIC_POSTHOG_KEY komponen ini tidak berbuat apa-apa.
+ */
+
 import { useEffect } from "react";
-import posthog from "posthog-js";
+import { mulaiAnalitik } from "@/lib/analitik";
 
 export default function PostHogClient() {
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      // Initialize PostHog client with placeholder key
-      posthog.init("phc_placeholder_key_for_counselors_analytics_tracking", {
-        api_host: "https://us.i.posthog.com",
-        person_profiles: "identified_only",
-        capture_pageview: true, // Automatically capture pageviews
-      });
-    }
+    mulaiAnalitik();
   }, []);
 
   return null;

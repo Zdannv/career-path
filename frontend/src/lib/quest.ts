@@ -20,6 +20,7 @@
 
 import type { UmpanBalik } from "@/lib/questAi";
 import { supabase } from "@/lib/supabaseClient";
+import { lacak } from "@/lib/analitik";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Bentuk data
@@ -171,6 +172,8 @@ export async function selesaikanQuest(key: string, jawaban?: string): Promise<Ha
     .rpc("selesaikan_quest", { p_quest_key: key, p_jawaban: jawaban?.trim() || null })
     .single();
   if (error) throw error;
+  // Hanya jenis grupnya (bagian pertama kunci), bukan isi jawabannya.
+  lacak("quest_selesai", { tahap: key.split(":")[0] ?? null, berjawaban: !!jawaban?.trim() });
   return data as HasilSelesai;
 }
 

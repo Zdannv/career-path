@@ -11,6 +11,7 @@
  */
 
 import { supabase } from "@/lib/supabaseClient";
+import { lacak } from "@/lib/analitik";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Bentuk data
@@ -292,7 +293,9 @@ export async function pilihProfesi(id: number): Promise<{ ok: boolean; pesan?: s
   const { error } = await supabase.rpc("start_roadmap", { p_career_id: id });
   // Pesan dari database berbentuk "start_roadmap: <kalimat>"; nama fungsinya
   // tidak perlu dibaca pengguna.
-  return error ? { ok: false, pesan: error.message.replace(/^start_roadmap:\s*/, "") } : { ok: true };
+  if (error) return { ok: false, pesan: error.message.replace(/^start_roadmap:\s*/, "") };
+  lacak("profesi_dipilih", { career_id: id });
+  return { ok: true };
 }
 
 export type KunciProfesi = { career_id: number; career_name: string; terkunci: boolean };

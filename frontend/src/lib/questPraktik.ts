@@ -21,6 +21,7 @@
 
 import { ambilSertifikatSaya } from "@/lib/sertifikat";
 import { supabase } from "@/lib/supabaseClient";
+import { lacak } from "@/lib/analitik";
 
 export const MIN_LAPORAN = 50;
 export const MAKS_LAPORAN = 3000;
@@ -99,6 +100,7 @@ export async function kirimPraktikum(
     p_tautan: tautan.trim() || null,
   });
   if (error) throw error;
+  lacak("praktikum_dikirim", { jenis: slug });
   return data as KirimanPraktikum;
 }
 
