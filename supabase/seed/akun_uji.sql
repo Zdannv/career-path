@@ -2,7 +2,8 @@
 -- akun_uji.sql — delapan akun untuk pengujian tim
 --
 -- BUKAN migrasi. Jalankan manual sekali di Supabase Dashboard -> SQL Editor.
--- Aman dijalankan ulang: akun yang sudah ada dipakai lagi, quest yang sudah
+-- Aman dijalankan ulang: akun yang sudah ada dipakai lagi (sandinya TIDAK
+-- diubah, v_sandi hanya berlaku untuk akun yang baru dibuat), quest yang sudah
 -- selesai dilewati.
 --
 -- Sebelum menjalankan: ganti nilai v_sandi di blok paling bawah. Skrip ini
@@ -24,7 +25,9 @@
 --       Tahap 1 sampai 4 tuntas, sampai Asah Pengalaman.
 --
 --   navika.lengkap@zdann.me
---       Kelima tahap tuntas dan kedua belas badge terbuka.
+--       Kelima tahap tuntas dan kedua belas badge quest terbuka. Dua badge
+--       sertifikat (First Certificate, Triple Certified) tetap terkunci:
+--       keduanya butuh praktikum yang lulus review reviewer.
 --
 --   navika.semester3@zdann.me
 --       Mahasiswa S1 semester 3 yang baru menyelesaikan satu quest tools.
@@ -143,6 +146,12 @@ begin
   on conflict (user_id) do update set current_step = 6, completed_at = now(), updated_at = now();
 end $$;
 
+-- selesaikan_quest() menolak jawaban di bawah 20 karakter. Jawaban penanda ini
+-- terlihat di "Lihat jawabanmu", jadi penguji tahu quest itu diselesaikan skrip.
+create or replace function pg_temp.jawaban() returns text language sql as $$
+  select 'Diselesaikan otomatis oleh skrip akun uji supaya grup berikutnya terbuka. Bukan jawaban penguji.'::text;
+$$;
+
 -- Kerjakan semua quest berjenis tertentu sampai habis, dengan urutan dan aturan
 -- buka-kunci yang sama dengan aplikasi. Diulang sampai tidak ada lagi yang bisa
 -- dikerjakan, karena tiap quest yang selesai bisa membuka quest berikutnya.
@@ -168,7 +177,7 @@ begin
     if q.mode = 'AMBIL' and q.status = 'BELUM' then
       perform public.ambil_quest(q.quest_key);
     end if;
-    perform * from public.selesaikan_quest(q.quest_key);
+    perform * from public.selesaikan_quest(q.quest_key, pg_temp.jawaban());
     v_n := v_n + 1;
   end loop;
   return v_n;
@@ -201,7 +210,7 @@ begin
   if q.mode = 'AMBIL' and q.status = 'BELUM' then
     perform public.ambil_quest(q.quest_key);
   end if;
-  perform * from public.selesaikan_quest(q.quest_key);
+  perform * from public.selesaikan_quest(q.quest_key, pg_temp.jawaban());
 end $$;
 
 -- Pengguna berprogres lengkap: profil, Career DNA, profesi, lalu quest.
@@ -273,7 +282,7 @@ begin
     'navika.pengalaman@zdann.me', 'Penguji Pengalaman', v_sandi, 'Frontend Developer',
     array['EKSPLORASI','SOFT_SKILL','HARD_SKILL','TOOL','PENGALAMAN']);
 
-  -- Semua tahap tuntas, semua badge terbuka
+  -- Semua tahap tuntas, semua badge quest terbuka
   raise notice 'akun_uji: %', pg_temp.siapkan(
     'navika.lengkap@zdann.me', 'Penguji Lengkap', v_sandi, 'Akuntan / Auditor',
     array['EKSPLORASI','SOFT_SKILL','HARD_SKILL','TOOL','PENGALAMAN','BERKARIER']);
@@ -339,7 +348,9 @@ begin
     raise exception 'akun_uji: navika.pengalaman belum menuntaskan Asah Pengalaman';
   end if;
 
-  -- navika.lengkap: kelima tahap dan semua badge
+  -- navika.lengkap: kelima tahap dan semua badge yang bisa didapat dari quest.
+  -- Dua badge sertifikat (0061) baru terbuka setelah praktikum lulus review
+  -- reviewer manusia, jadi tidak bisa dibuka skrip ini.
   select id into v_uid from auth.users where email = 'navika.lengkap@zdann.me';
   select count(*) into n from public.user_journey_progress
    where user_id = v_uid and completed_at is not null;
@@ -347,7 +358,8 @@ begin
     raise exception 'akun_uji: navika.lengkap baru menuntaskan % dari 5 tahap', n;
   end if;
   select count(*) into n from public.achievements a
-   where not exists (select 1 from public.user_achievements u
+   where a.code not in ('FIRST_CERTIFICATE', 'TRIPLE_CERTIFIED')
+     and not exists (select 1 from public.user_achievements u
                       where u.user_id = v_uid and u.code = a.code);
   if n > 0 then
     raise exception 'akun_uji: navika.lengkap masih punya % badge terkunci', n;
