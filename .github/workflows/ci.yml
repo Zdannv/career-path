@@ -59,3 +59,11 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      # Build untuk Cloudflare Workers (OpenNext), tanpa mengunggah apa pun.
+      # Build sendiri, karena adapter butuh keluaran "standalone" yang tidak
+      # dibuat oleh langkah di atas. Menangkap lebih awal kalau ada perubahan
+      # yang jalan di Vercel tapi tidak di Cloudflare, misalnya versi Next
+      # yang belum didukung adapter.
+      - name: Build Cloudflare
+        run: npx opennextjs-cloudflare build

@@ -1,0 +1,47 @@
+name: Ringkasan mingguan
+
+# Penjadwal email "Ringkasan mingguan" (rute /api/ringkasan-mingguan, 0056).
+#
+# Menggantikan Vercel Cron (frontend/vercel.json) setelah Navika pindah ke
+# Cloudflare: lihat docs/RUNBOOK-CLOUDFLARE.md dan
+# docs/RUNBOOK-RINGKASAN-MINGGUAN.md.
+#
+# Tidak jalan sama sekali sampai variabel repositori SITUS_URL diisi
+# (Settings > Secrets and variables > Actions > Variables), misalnya
+# https://navigasikarir.id. Rahasianya CRON_SECRET (tab Secrets), nilainya
+# harus sama dengan CRON_SECRET di Cloudflare.
+#
+# Aman dipanggil berulang dan aman berjalan berbarengan dengan Vercel Cron:
+# database tidak mengembalikan orang yang sudah terkirim pekan ini.
+#
+# Jadwal GitHub bisa terlambat beberapa menit sampai puluhan menit; untuk
+# email Senin pagi itu tidak masalah. Jawaban rute hanya berisi angka, jadi
+# aman tampil di log Actions.
+
+on:
+  schedule:
+    - cron: "0 0 * * 1" # Senin 07.00 WIB
+    - cron: "0 2 * * 1" # Senin 09.00 WIB, susulan penerima ke-41 dst.
+  workflow_dispatch: # tombol "Run workflow" untuk menjalankan dengan tangan
+
+permissions: {}
+
+jobs:
+  kirim:
+    name: Kirim
+    if: vars.SITUS_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Panggil /api/ringkasan-mingguan
+        env:
+          SITUS_URL: ${{ vars.SITUS_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::Secret CRON_SECRET belum diisi di repositori."
+            exit 1
+          fi
+          curl -fsS --max-time 120 -X POST "${SITUS_URL%/}/api/ringkasan-mingguan" \
+            -H "Authorization: Bearer $CRON_SECRET"
+          echo

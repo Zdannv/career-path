@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { alamatDasar, siteUrl } from "@/lib/siteUrl";
 
-function lingkungan(situs: string, vercel = "") {
+function lingkungan(situs: string, vercel = "", workersCi = "") {
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", situs);
   vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", vercel);
+  vi.stubEnv("WORKERS_CI", workersCi);
 }
 
 describe("alamatDasar", () => {
@@ -42,6 +43,18 @@ describe("alamatDasar", () => {
   it("mengabaikan nilai yang tidak bisa diurai", () => {
     lingkungan("alamat tidak sah", "navika.vercel.app");
     expect(alamatDasar()).toBe("https://navika.vercel.app");
+  });
+
+  it("menggagalkan build Cloudflare yang lupa NEXT_PUBLIC_SITE_URL", () => {
+    // Workers Builds tidak punya domain produksi bawaan: tanpa penjaga ini
+    // metadata produksi akan berisi localhost.
+    lingkungan("", "", "1");
+    expect(() => alamatDasar()).toThrow(/NEXT_PUBLIC_SITE_URL belum diisi/);
+  });
+
+  it("build Cloudflare yang mengisi NEXT_PUBLIC_SITE_URL berjalan biasa", () => {
+    lingkungan("navigasikarir.id", "", "1");
+    expect(alamatDasar()).toBe("https://navigasikarir.id");
   });
 });
 

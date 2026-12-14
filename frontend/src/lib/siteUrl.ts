@@ -59,11 +59,23 @@ export function siteUrl(path = "/"): string {
  *
  * Urutannya: NEXT_PUBLIC_SITE_URL, lalu domain produksi yang disediakan
  * Vercel sendiri, lalu localhost supaya build lokal tidak gagal.
+ *
+ * Cloudflare Workers Builds tidak menyediakan domain produksi seperti Vercel.
+ * Tanpa NEXT_PUBLIC_SITE_URL, build di sana akan diam-diam membekukan
+ * localhost ke gambar pratinjau tautan, robots, dan sitemap. Karena itu build
+ * di Cloudflare (WORKERS_CI) dibuat gagal dengan pesan yang jelas.
  */
 export function alamatDasar(): string {
-  return (
+  const alamat =
     rapikan(process.env.NEXT_PUBLIC_SITE_URL) ??
-    rapikan(process.env.VERCEL_PROJECT_PRODUCTION_URL) ??
-    "http://localhost:3000"
-  );
+    rapikan(process.env.VERCEL_PROJECT_PRODUCTION_URL);
+  if (alamat) return alamat;
+
+  if (process.env.WORKERS_CI) {
+    throw new Error(
+      "NEXT_PUBLIC_SITE_URL belum diisi. Isi di Cloudflare: Settings > Build > " +
+        "Build variables and secrets, misalnya https://navigasikarir.id",
+    );
+  }
+  return "http://localhost:3000";
 }

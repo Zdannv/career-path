@@ -120,20 +120,25 @@ perlu diingat:
   Itu sebabnya ada baris kedua.
 - Berkasnya harus di Root Directory proyek Vercel. Di repo ini itu `frontend`.
 
-**GitHub Actions.** Simpan `CRON_SECRET` sebagai secret repositori, lalu:
+**GitHub Actions (dipakai setelah pindah ke Cloudflare).** Sudah terpasang di
+`.github/workflows/ringkasan-mingguan.yml` dengan dua jadwal yang sama
+(Senin 00.00 dan 02.00 UTC), tetapi diam sampai dinyalakan:
 
-```yaml
-on:
-  schedule:
-    - cron: "0 0 * * 1"
-jobs:
-  kirim:
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          curl -fsS -X POST "https://<domain>/api/ringkasan-mingguan" \
-            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
-```
+1. GitHub repo > Settings > Secrets and variables > Actions.
+2. Tab **Secrets**: `CRON_SECRET`, nilainya sama persis dengan yang di
+   Cloudflare.
+3. Tab **Variables**: `SITUS_URL` = `https://navigasikarir.id`.
+4. Coba sekali dari tab Actions > Ringkasan mingguan > **Run workflow**.
+   Jawaban yang benar berupa angka, sama seperti langkah 4 di atas.
+
+Selama Vercel masih jalan, Vercel Cron dan GitHub Actions boleh aktif
+bersamaan; tidak ada yang dikirimi dua kali. Jadwal GitHub bisa terlambat
+beberapa menit sampai puluhan menit. Jadwal hanya dibaca dari cabang `master`.
+
+Di Cloudflare paket gratis, satu permintaan hanya boleh memakai 10 ms waktu
+prosesor (menunggu Supabase dan Resend tidak dihitung). Kalau log Actions
+menunjukkan galat `1102`, kecilkan jumlah per panggilan dengan
+`?limit=10` di alamatnya dan tambah baris jadwal, atau pakai Workers Paid.
 
 **Supabase pg_cron + pg_net** juga bisa, dengan memanggil alamat yang sama.
 

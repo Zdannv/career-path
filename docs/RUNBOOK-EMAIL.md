@@ -113,9 +113,12 @@ Untuk melihat hasilnya sebelum dipasang, salin berkasnya, ganti
 
 Ganti SMTP tidak memperbaiki tujuan tautannya. Dua hal ini tetap perlu:
 
-- `NEXT_PUBLIC_SITE_URL` di Vercel ditulis lengkap dengan `https://`
+- `NEXT_PUBLIC_SITE_URL` di hosting (Cloudflare: Build variables; dulu
+  Vercel) ditulis lengkap dengan `https://`
 - Alamat yang sama terdaftar di **Authentication → URL Configuration →
-  Redirect URLs**, misalnya `https://career-path-two-alpha.vercel.app/**`
+  Redirect URLs**, misalnya `https://navigasikarir.id/**` (dan
+  `https://career-path-two-alpha.vercel.app/**` selama alamat lama masih
+  dipakai)
 
 Kalau tidak, tautan verifikasi mendarat di domain Supabase dan menjawab
 `requested path is invalid` (lihat commit `021b7ee`).

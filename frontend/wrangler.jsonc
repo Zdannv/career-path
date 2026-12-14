@@ -1,0 +1,30 @@
+// Konfigurasi Cloudflare Workers untuk Navika (adapter OpenNext).
+// Cara memasang dan memindahkan domain: docs/RUNBOOK-CLOUDFLARE.md
+//
+// Variabel lingkungan TIDAK ditulis di sini. NEXT_PUBLIC_* diisi di
+// Settings > Build > "Build variables and secrets" (dibaca saat build), dan
+// kunci rahasia server di Settings > "Variables and Secrets" (dibaca saat
+// jalan). Skrip deploy memakai --keep-vars supaya isian di dashboard tidak
+// terhapus saat deploy.
+//
+// Domain (navigasikarir.id, www) dipasang dari dashboard, bukan dari sini,
+// karena deploy pertama terjadi sebelum domainnya aktif di Cloudflare.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "navika",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // Harus sama dengan "name" di atas: OpenNext memanggil worker ini sendiri.
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "navika" }],
+  // Optimasi gambar next/image. Paket gratis: 5.000 transformasi unik per
+  // bulan; lewat dari itu transformasi baru ditolak (galat 9422), tidak
+  // ditagih. Navika punya sekitar 70 gambar, jauh di bawah batas itu.
+  "images": { "binding": "IMAGES" },
+  // Log permintaan dan console.log di dashboard (Workers Logs).
+  "observability": { "enabled": true }
+}
