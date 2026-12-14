@@ -52,6 +52,7 @@ import {
   type RoadmapState,
   type RoadmapWaktu,
 } from "@/lib/roadmapJourney";
+import { FITUR } from "@/lib/fitur";
 import { ROUTES } from "@/lib/routes";
 
 type TabKode = "persiapan" | "jalur";
@@ -233,7 +234,8 @@ export default function RoadmapView() {
             <h1 className="text-[30px] font-bold tracking-tight text-slate-900">Roadmap</h1>
             <p className="mt-1 text-[14px] text-slate-500">Peta Jalan Kariermu</p>
           </div>
-          {state?.has_career && (
+          {/* Cetak roadmap disiapkan untuk versi Premium (lib/fitur.ts). */}
+          {FITUR.CETAK_ROADMAP && state?.has_career && (
             <Link
               href={ROUTES.roadmapCetak}
               className="mt-1.5 inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-800 transition-colors hover:bg-slate-50"

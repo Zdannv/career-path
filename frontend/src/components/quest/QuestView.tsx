@@ -37,6 +37,7 @@ import {
   type QuestBeranda,
   type Streak,
 } from "@/lib/quest";
+import { FITUR } from "@/lib/fitur";
 import { reviewerSaya } from "@/lib/questPraktik";
 import { ROUTES, questGrupPath } from "@/lib/routes";
 
@@ -144,7 +145,8 @@ export default function QuestView() {
     void ambilStreak().then((s) => {
       if (!batal) setStreak(s);
     });
-    void reviewerSaya().then((r) => {
+    // Antrean review baru berguna kalau praktikum dibuka (lib/fitur.ts).
+    void (FITUR.PRAKTIKUM ? reviewerSaya() : Promise.resolve(false)).then((r) => {
       if (!batal) setReviewer(r);
     });
     ambilBeranda()

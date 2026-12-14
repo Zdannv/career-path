@@ -9,6 +9,10 @@
  * dibayar untuk kali pertama, dan hari ini tercatat untuk hari beruntun.
  *
  * Tidak ada model bahasa yang dipanggil di sini.
+ *
+ * Sejak QA per jenjang (Desember 2026) kartu ini tidak lagi ada di Bekal,
+ * tetapi di pop-up "Kilat hari ini" di Beranda (KilatPopup), yang membukanya
+ * dengan `langsungMulai` supaya soal pertama langsung tampil.
  */
 
 import { useState } from "react";
@@ -27,6 +31,15 @@ function acak<T>(a: T[]): T[] {
   return b;
 }
 
+function putaranBaru(istilah: Istilah[]): Putaran {
+  return {
+    urutan: acak(istilah.map((_, i) => i)),
+    pilihan: acak(istilah.map((i) => i.nama)),
+    langkah: 0,
+    salah: [],
+  };
+}
+
 type Putaran = {
   /** Urutan soal: indeks istilah. */
   urutan: number[];
@@ -41,14 +54,22 @@ export default function KartuKilat({
   kode,
   istilah,
   awal,
+  langsungMulai = false,
+  onSelesai,
 }: {
   slug: string;
   kode: string;
   istilah: Istilah[];
   awal: StatusKilat;
+  /** Soal pertama langsung tampil, tanpa kartu "Mulai" lebih dulu. */
+  langsungMulai?: boolean;
+  /** Dipanggil setelah server memeriksa jawaban. */
+  onSelesai?: (h: HasilKilat) => void;
 }) {
   const [status, setStatus] = useState<StatusKilat>(awal);
-  const [putaran, setPutaran] = useState<Putaran | null>(null);
+  const [putaran, setPutaran] = useState<Putaran | null>(() =>
+    langsungMulai && istilah.length >= 2 ? putaranBaru(istilah) : null,
+  );
   const [proses, setProses] = useState(false);
   const [hasil, setHasil] = useState<HasilKilat | null>(null);
   const [galat, setGalat] = useState<string | null>(null);
@@ -59,12 +80,7 @@ export default function KartuKilat({
   function mulai() {
     setHasil(null);
     setGalat(null);
-    setPutaran({
-      urutan: acak(istilah.map((_, i) => i)),
-      pilihan: acak(istilah.map((i) => i.nama)),
-      langkah: 0,
-      salah: [],
-    });
+    setPutaran(putaranBaru(istilah));
   }
 
   async function tuntas() {
@@ -72,6 +88,7 @@ export default function KartuKilat({
     try {
       const h = await selesaikanKilat(slug, kode, istilah.map((i) => i.nama));
       setHasil(h);
+      onSelesai?.(h);
       if (h.lulus) setStatus((s) => ({ ...s, kali: s.hari_ini ? s.kali : s.kali + 1, hari_ini: true }));
       setPutaran(null);
     } catch (e) {
@@ -116,7 +133,7 @@ export default function KartuKilat({
                   ? "Sudah tuntas hari ini. Boleh diulang untuk mengingat."
                   : status.kali > 0
                     ? "Ulangi 1 menit untuk menjaga hari beruntunmu."
-                    : `Cocokkan ${istilah.length} istilah dalam 1 menit. +${status.xp} XP.`}
+                    : `Cocokkan ${istilah.length} istilah dalam 1 menit.${status.xp > 0 ? ` +${status.xp} XP.` : ""}`}
             </p>
           </div>
           <button

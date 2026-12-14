@@ -34,7 +34,8 @@ export type ProfilState = {
   n_notifikasi_baru: number;
 };
 
-export type JenisNotifikasi = "QUEST_MINGGUAN" | "BADGE" | "LEVEL" | "TAHAP" | "PRAKTIKUM";
+/** CHECKIN sejak 0064: tahun ajaran atau semester baru, saatnya check-in. */
+export type JenisNotifikasi = "QUEST_MINGGUAN" | "BADGE" | "LEVEL" | "TAHAP" | "PRAKTIKUM" | "CHECKIN";
 
 export type Notifikasi = {
   id: number;

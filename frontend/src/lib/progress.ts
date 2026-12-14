@@ -9,6 +9,7 @@
  * ikut terhitung untuk akun yang dibuat sebelum mesin pencapaian ada.
  */
 
+import { FITUR } from "@/lib/fitur";
 import { supabase } from "@/lib/supabaseClient";
 
 export type BadgeSingkat = {
@@ -58,8 +59,14 @@ export async function ambilProgress(): Promise<ProgressState | null> {
   return (data as ProgressState) ?? null;
 }
 
+/**
+ * Badge sertifikat (0061) hanya bisa didapat lewat praktikum. Selama praktikum
+ * belum dibuka (FITUR.PRAKTIKUM) badge itu tidak ditampilkan, supaya tidak ada
+ * badge terkunci yang mustahil dibuka.
+ */
 export async function ambilPencapaian(): Promise<Pencapaian[]> {
   const { data, error } = await supabase.rpc("progress_pencapaian");
   if (error) throw error;
-  return (data as Pencapaian[]) ?? [];
+  const semua = (data as Pencapaian[]) ?? [];
+  return FITUR.PRAKTIKUM ? semua : semua.filter((p) => p.kategori !== "SERTIFIKAT");
 }

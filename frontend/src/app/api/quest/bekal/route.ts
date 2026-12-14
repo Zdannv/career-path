@@ -6,7 +6,8 @@
  *
  * Layar membaca bekal langsung dari database (quest_bekal). Route ini hanya
  * dipanggil kalau bekalnya belum ada: ia menyusunnya lewat model bahasa,
- * menyimpannya untuk semua pengguna profesi itu, lalu mengembalikannya.
+ * menyimpannya untuk semua pengguna profesi itu di tingkat yang sama (SMP,
+ * SMA, SMK, kuliah, lulusan; 0064), lalu mengembalikannya.
  *
  * Yang menjaga supaya tidak bisa disalahgunakan:
  *   - konteksnya datang dari quest_bekal() dengan token pengguna, jadi orang
@@ -18,7 +19,7 @@
  * ini menjawab 503 dan layar quest tampil tanpa bekal.
  */
 
-import { rapikanBekal, susunBekal, type KonteksBekal } from "@/lib/questAi";
+import { rapikanBekal, susunBekal, tingkatSah, type KonteksBekal } from "@/lib/questAi";
 import {
   bearer,
   env,
@@ -84,12 +85,16 @@ export async function POST(request: Request) {
 
   // Kalau orang lain lebih dulu menyimpan, yang dikembalikan bekal miliknya:
   // semua pengguna profesi ini membaca bekal yang sama.
+  // Bekal disimpan per tingkat pembaca (0064). Database sebelum 0064 tidak
+  // mengirim tingkat dan fungsinya belum menerima p_tingkat, jadi argumen itu
+  // hanya ikut kalau konteksnya membawa tingkat.
   const simpan = await admin.rpc("simpan_quest_materi", {
     p_career_id: konteks.career_id,
     p_group_kind: konteks.jenis,
     p_group_code: konteks.kode,
     p_isi: hasil.isi,
     p_model: hasil.model,
+    ...(konteks.tingkat ? { p_tingkat: tingkatSah(konteks.tingkat) } : {}),
   });
   if (simpan.error) console.error("[quest/bekal] gagal menyimpan:", simpan.error.message);
 

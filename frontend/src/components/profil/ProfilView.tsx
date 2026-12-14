@@ -32,6 +32,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Box,
+  CalendarCheck,
   ClipboardCheck,
   CircleCheck,
   Layers,
@@ -113,6 +114,7 @@ const IKON_NOTIF: Record<JenisNotifikasi, LucideIcon> = {
   LEVEL: Layers,
   TAHAP: Box,
   PRAKTIKUM: ClipboardCheck,
+  CHECKIN: CalendarCheck,
 };
 
 const LABEL_TAUTAN: Record<JenisNotifikasi, string> = {
@@ -121,6 +123,7 @@ const LABEL_TAUTAN: Record<JenisNotifikasi, string> = {
   LEVEL: "Lihat progress",
   TAHAP: "Buka Journey",
   PRAKTIKUM: "Buka praktikum",
+  CHECKIN: "Check-in sekarang",
 };
 
 // ── layar ───────────────────────────────────────────────────────────────────

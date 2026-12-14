@@ -29,6 +29,11 @@
  * karena penanda alur dan kartu Praktikum sama-sama memerlukannya, dan
  * keduanya harus ikut berubah begitu quest terakhir selesai.
  *
+ * Sejak QA per jenjang (Desember 2026): praktikum disembunyikan selama MVP
+ * (FITUR.PRAKTIKUM), jadi grup tampil sebagai Bekal lalu daftar quest tanpa
+ * penanda alur. Kartu kilat pindah ke Beranda, dan kotak "Tujuan Quest"
+ * dibuang: Bekal sudah menjelaskan dasar quest-nya.
+ *
  * Yang boleh ditekan ditentukan database (`bisa`): grup terbuka, level
  * sebelumnya selesai untuk hard skill dan tools, syarat waktu magang, dan
  * seterusnya. Setelah setiap aksi, grup dimuat ulang dari server — status
@@ -38,9 +43,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, Check, ChevronDown, ChevronRight, CircleCheck, Loader2, Lock } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, ChevronDown, CircleCheck, Loader2, Lock } from "lucide-react";
 import { AppTopNav } from "@/components/explore/AppNav";
-import Sheet from "@/components/profesi/Sheet";
 import AlurGrup, { JudulLangkah, gulirKe, type Langkah } from "@/components/quest/AlurGrup";
 import BekalQuest from "@/components/quest/BekalQuest";
 import KonfirmasiQuest, { hapusDraf, type Aksi } from "@/components/quest/KonfirmasiQuest";
@@ -65,11 +69,15 @@ import {
   type Praktikum,
   type Tambahan,
 } from "@/lib/questPraktik";
+import { FITUR } from "@/lib/fitur";
 import { ROUTES, profesiPath } from "@/lib/routes";
 
-/** Praktikum dan kartu kilat pelengkap: gagal memuatnya tidak menggagalkan layar. */
-const muatTambahan = (slug: string, kode: string) =>
-  ambilTambahan(slug, kode).catch(() => null);
+/**
+ * Praktikum pelengkap: gagal memuatnya tidak menggagalkan layar. Selama
+ * praktikum belum dibuka (FITUR.PRAKTIKUM) tidak ada yang perlu dimuat.
+ */
+const muatTambahan = (slug: string, kode: string): Promise<Tambahan | null> =>
+  FITUR.PRAKTIKUM ? ambilTambahan(slug, kode).catch(() => null) : Promise.resolve(null);
 
 /**
  * Tiga langkah grup berpraktikum dan keadaannya sekarang. Angkanya dari daftar
@@ -247,7 +255,6 @@ export default function QuestGrupView({ slug, kode }: { slug: string; kode: stri
   const [hasil, setHasil] = useState<HasilSelesai | null>(null);
   // Quest terakhir grup ini baru saja selesai: layar sukses menawarkan praktikum.
   const [kePraktikum, setKePraktikum] = useState(false);
-  const [tujuanBuka, setTujuanBuka] = useState(false);
 
   // Hanya grup berisi pertanyaan yang berbekal, dan hanya yang berbekal yang
   // punya praktikum.
@@ -424,7 +431,6 @@ export default function QuestGrupView({ slug, kode }: { slug: string; kode: stri
                 slug={slug}
                 kode={kode}
                 awalBuka={!grup.quest.some((q) => q.status === "SELESAI")}
-                kilat={tambahan?.kilat ?? null}
                 adaPraktikum={!!praktikum}
                 langkah={praktikum ? "Langkah 1 · Pelajari" : null}
                 onSiap={bekalSiap}
@@ -464,22 +470,6 @@ export default function QuestGrupView({ slug, kode }: { slug: string; kode: stri
               />
             )}
 
-            {grup.tujuan && grup.tujuan.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setTujuanBuka(true)}
-                className="mt-6 flex w-full items-center gap-3 rounded-2xl bg-slate-100 px-4 py-3.5 text-left transition-colors hover:bg-slate-200/70"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[12px] text-slate-500">Tujuan Quest</span>
-                  <span className="block text-[14px] font-semibold text-slate-900">
-                    Apa yang Kamu dapat dari Quest ini?
-                  </span>
-                </span>
-                <ChevronRight className="size-5 shrink-0 text-slate-700" aria-hidden />
-              </button>
-            )}
-
             {grup.catatan && (
               <aside className="mt-6 border-l-[6px] border-blue-600 bg-[#EEEAFE] px-4 py-3.5">
                 <p className="text-[13.5px] font-bold text-slate-900">Catatan:</p>
@@ -503,22 +493,6 @@ export default function QuestGrupView({ slug, kode }: { slug: string; kode: stri
         onYa={konfirmasi}
         onTutup={() => setPilih(null)}
       />
-
-      <Sheet buka={tujuanBuka} onTutup={() => setTujuanBuka(false)} judul="Tujuan Quest" garis={false}>
-        <div className="px-4 pb-8 pt-1 sm:px-6">
-          <p className="text-[14.5px] leading-relaxed text-slate-800">
-            Apa yang akan Kamu pelajari dari quest yang diberikan Navika?
-          </p>
-          <ul className="mt-4 space-y-3">
-            {grup?.tujuan?.map((t) => (
-              <li key={t} className="flex items-center gap-2.5 text-[14.5px] text-slate-900">
-                <Check className="size-4 shrink-0" aria-hidden />
-                {t}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Sheet>
 
       <SuksesQuest hasil={hasil} onTutup={tutupSukses} lanjutPraktikum={kePraktikum} />
     </div>

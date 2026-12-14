@@ -14,7 +14,9 @@
  *   Pekan ini            tujuh titik Senin-Minggu dan pekan beruntun (0052).
  *   Check-in             muncul dua kali setahun saat semester berganti (0055).
  *   Tenggat terdekat     peluang dan tenggat yang makin dekat (0053).
- *   Portofolio           menebal tiap satu quest selesai (0054).
+ *   Portofolio           menebal tiap satu quest selesai (0054). Disembunyikan
+ *                        sampai versi Premium (FITUR.PORTOFOLIO); angkanya tetap
+ *                        dimuat untuk tahu apakah semua quest sudah selesai.
  *   Ringkasan email      ajakan menyalakan pengingat tiap Senin (0056).
  *
  * Empat blok terakhir pelengkap: kalau migrasinya belum dijalankan atau
@@ -54,6 +56,7 @@ import {
 } from "lucide-react";
 import { AppBottomNav, AppTopNav } from "@/components/explore/AppNav";
 import PromoBanner from "@/components/explore/PromoBanner";
+import KilatPopup from "@/components/beranda/KilatPopup";
 import { ambilPekan, hariKePekan, type Pekan } from "@/lib/beranda";
 import { ambilCheckin, type CheckinState } from "@/lib/checkin";
 import { ambilEmailMingguan, aturEmailMingguan, type EmailMingguan } from "@/lib/emailMingguan";
@@ -70,6 +73,7 @@ import { ambilPortofolioRingkas, type Portofolio } from "@/lib/portofolio";
 import { AVATAR_BAWAAN, inisial } from "@/lib/profil";
 import { ambilStreak, pesanGalat, rentangMenit, type JenisGrup, type Streak } from "@/lib/quest";
 import { ambilKilatHarian, type KilatHarian } from "@/lib/questPraktik";
+import { FITUR } from "@/lib/fitur";
 import {
   ambilRoadmapState,
   ambilRoadmapWaktu,
@@ -200,9 +204,12 @@ function QuestLain({ quests, total }: { quests: WeeklyQuest[]; total: number }) 
 /**
  * Kilat hari ini: kegiatan satu menit yang masuk akal dilakukan tiap hari.
  * Quest butuh 10-20 menit, jadi iramanya mingguan (pita pekan di atas);
- * kartu kilat yang menjaga hari beruntun.
+ * kartu kilat yang menjaga hari beruntun. Sejak Desember 2026 kuisnya
+ * dimainkan di pop-up di sini, bukan di layar grup quest.
  */
 function KartuKilatHarian({ k, streak }: { k: KilatHarian; streak: Streak | null }) {
+  const [buka, setBuka] = useState(false);
+  const [sudah, setSudah] = useState(k.sudah_hari_ini);
   const hari = streak?.hari ?? 0;
   return (
     <section className="flex items-center gap-3.5 rounded-2xl border border-amber-200 bg-amber-50/70 p-4">
@@ -215,17 +222,26 @@ function KartuKilatHarian({ k, streak }: { k: KilatHarian; streak: Streak | null
         </p>
         <h2 className="mt-0.5 truncate text-[14.5px] font-bold text-slate-900">{k.judul}</h2>
         <p className="mt-0.5 text-[12.5px] leading-snug text-slate-600">
-          {k.sudah_hari_ini
+          {sudah
             ? "Sudah tuntas hari ini. Boleh main lagi untuk mengingat."
             : `Cocokkan ${k.n_istilah} istilah dalam 1 menit untuk menjaga hari beruntunmu.`}
         </p>
       </div>
-      <Link
-        href={`${questGrupPath(k.slug, k.kode)}#kilat`}
+      <button
+        type="button"
+        onClick={() => setBuka(true)}
         className="shrink-0 rounded-full bg-slate-900 px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-slate-700"
       >
-        {k.sudah_hari_ini ? "Main lagi" : "Mulai"}
-      </Link>
+        {sudah ? "Main lagi" : "Mulai"}
+      </button>
+      <KilatPopup
+        k={{ ...k, sudah_hari_ini: sudah }}
+        buka={buka}
+        onTutup={() => setBuka(false)}
+        onSelesai={(h) => {
+          if (h.lulus) setSudah(true);
+        }}
+      />
     </section>
   );
 }
@@ -628,14 +644,14 @@ export default function BerandaView() {
                         Semua quest sudah selesai 🎉
                       </h2>
                       <p className="mt-1.5 text-[13.5px] leading-relaxed text-emerald-700">
-                        Kamu sudah menuntaskan seluruh quest untuk {s.career_name}. Portofoliomu siap
-                        dicetak atau disalin ke CV.
+                        Kamu sudah menuntaskan seluruh quest untuk {s.career_name}.
+                        {FITUR.PORTOFOLIO && " Portofoliomu siap dicetak atau disalin ke CV."}
                       </p>
                       <Link
-                        href={ROUTES.portofolio}
+                        href={FITUR.PORTOFOLIO ? ROUTES.portofolio : ROUTES.progress}
                         className="mt-3.5 inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-emerald-700"
                       >
-                        Buka portofolio
+                        {FITUR.PORTOFOLIO ? "Buka portofolio" : "Lihat progresmu"}
                         <ArrowRight className="size-3.5" aria-hidden />
                       </Link>
                     </section>
@@ -740,7 +756,9 @@ export default function BerandaView() {
                 </section>
               )}
 
-              {data.portofolio && s.has_career && <KartuPortofolio p={data.portofolio} />}
+              {FITUR.PORTOFOLIO && data.portofolio && s.has_career && (
+                <KartuPortofolio p={data.portofolio} />
+              )}
 
               {data.email && data.email.email && !data.email.aktif && <KartuEmail awal={data.email} />}
             </div>

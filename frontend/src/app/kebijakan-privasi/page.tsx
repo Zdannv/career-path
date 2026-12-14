@@ -37,6 +37,10 @@ export const metadata: Metadata = {
  * sertifikat). Analitik (PostHog) dibatasi di lib/analitik.ts: anonim, tanpa
  * klik, tanpa rekaman sesi, tanpa cookie, alamat tanpa query dan hash. Kalau
  * batas itu dilonggarkan, bagian 2 dan 4 wajib diperbarui dulu.
+ *
+ * Desember 2026 (0064): bekal quest dan Mentor menerima TINGKAT pendidikan
+ * (SMP, SMA, SMK, kuliah, lulus). Kelas, semester, jurusan, dan nama sekolah
+ * atau kampus tidak dikirim; kalau itu berubah, bagian Groq wajib diperbarui.
  */
 const BAGIAN: BagianLegal[] = [
   {
@@ -184,7 +188,9 @@ const BAGIAN: BagianLegal[] = [
           </li>
           <li>
             <strong>Groq:</strong> menjalankan model bahasa untuk bekal quest dan tanggapan
-            Mentor. Untuk tanggapan Mentor, yang diteruskan adalah nama profesi yang Kamu tuju,
+            Mentor. Supaya bahasanya pas, keduanya menerima tingkat pendidikanmu (SMP, SMA, SMK,
+            kuliah, atau sudah lulus), tanpa kelas, semester, jurusan, atau nama sekolah dan
+            kampus. Untuk tanggapan Mentor, yang diteruskan juga nama profesi yang Kamu tuju,
             pertanyaan quest, dan jawaban yang Kamu tulis. Nama, alamat email, dan identitas
             akunmu tidak ikut dikirim. Karena isi jawaban ikut terkirim, jangan menulis data
             pribadi di kolom jawaban quest.
@@ -289,7 +295,7 @@ export default function Page() {
     <DokumenLegal
       judul="Kebijakan Privasi"
       ringkas="Data apa saja yang Navika kumpulkan, untuk apa dipakai, berapa lama disimpan, dan bagaimana cara menghapusnya."
-      berlaku="7 Desember 2026"
+      berlaku="14 Desember 2026"
       bagian={BAGIAN}
     />
   );

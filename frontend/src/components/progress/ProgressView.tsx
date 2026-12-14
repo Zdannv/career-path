@@ -31,6 +31,7 @@ import { AppBottomNav, AppTopNav } from "@/components/explore/AppNav";
 import HeroProgress from "@/components/progress/HeroProgress";
 import { ambilProgress, type ProgressState } from "@/lib/progress";
 import { ambilStreak, type Streak } from "@/lib/quest";
+import { FITUR } from "@/lib/fitur";
 import { ROUTES, sertifikatPath } from "@/lib/routes";
 import { ambilSertifikatSaya, type SertifikatSaya } from "@/lib/sertifikat";
 import { tanggalDariWaktu } from "@/lib/tanggal";
@@ -172,9 +173,13 @@ export default function ProgressView() {
     void ambilStreak().then((s) => {
       if (!batal) setStreak(s);
     });
-    void ambilSertifikatSaya().then((s) => {
-      if (!batal) setSertifikat(s);
-    });
+    // Sertifikat lahir dari praktikum; selama praktikum belum dibuka
+    // (FITUR.PRAKTIKUM) bloknya tidak tampil dan tidak perlu dimuat.
+    if (FITUR.PRAKTIKUM) {
+      void ambilSertifikatSaya().then((s) => {
+        if (!batal) setSertifikat(s);
+      });
+    }
     ambilProgress()
       .then((d) => {
         if (!batal) setData(d);
@@ -264,7 +269,7 @@ export default function ProgressView() {
             </div>
 
             <div>
-              {data.has_career && (
+              {FITUR.PORTOFOLIO && data.has_career && (
                 <Link
                   href={ROUTES.portofolio}
                   className="mt-7 flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:bg-slate-50 lg:mt-5"
@@ -282,7 +287,9 @@ export default function ProgressView() {
                 </Link>
               )}
 
-              {data.has_career && sertifikat && <DaftarSertifikat daftar={sertifikat} />}
+              {FITUR.PRAKTIKUM && data.has_career && sertifikat && (
+                <DaftarSertifikat daftar={sertifikat} />
+              )}
 
               <Link
                 href={ROUTES.pencapaian}

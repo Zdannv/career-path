@@ -15,28 +15,19 @@
  * model tidak menjawab, kartunya tetap tampil dengan tombol "Coba lagi":
  * kartu yang hilang diam-diam membuat kegagalan tidak pernah ketahuan.
  *
- * Sejak 0058 istilah di Bekal juga jadi kartu kilat, dan tantangan "Coba
- * sekarang" menjadi tugas Praktikum yang diperiksa reviewer. Sejak 0059
- * praktikum itu langkah terakhir grup: kartunya tampil di bawah daftar quest
- * (lihat QuestGrupView), dan di sini hanya ada penunjuk ke sana. Status kartu
- * kilat dan ada-tidaknya praktikum dikirim layar grup; kalau belum ada,
- * Bekal tampil seperti di 0057.
+ * Sejak QA per jenjang (Desember 2026) kartu ini hanya berisi dasar dari
+ * quest-nya: ringkasan, satu contoh di pekerjaan, dan kata kunci pencarian.
+ * Isinya disusun per jenjang pembaca (0064). Istilah tetap disusun, tetapi
+ * tidak tampil di sini: istilah dipakai kartu kilat, yang pindah ke Beranda
+ * sebagai pop-up. Tantangan "Coba sekarang" dan penunjuk praktikum ikut
+ * disembunyikan selama praktikum belum dibuka (lib/fitur.ts).
  */
 
 import { useEffect, useState } from "react";
-import {
-  ChevronDown,
-  ChevronRight,
-  ClipboardCheck,
-  FlaskConical,
-  RotateCw,
-  Sparkles,
-} from "lucide-react";
+import { ChevronDown, ChevronRight, ClipboardCheck, RotateCw, Sparkles } from "lucide-react";
 import { JudulLangkah, gulirKe } from "@/components/quest/AlurGrup";
-import KartuKilat from "@/components/quest/KartuKilat";
 import { IkonGoogle, IkonYoutube } from "@/components/quest/TipsBanner";
 import { ambilBekal, tautanCari, type Bekal } from "@/lib/questBekal";
-import type { StatusKilat } from "@/lib/questPraktik";
 
 type Keadaan =
   | { tahap: "diam" }
@@ -52,7 +43,6 @@ export default function BekalQuest({
   slug,
   kode,
   awalBuka,
-  kilat,
   adaPraktikum,
   langkah,
   onSiap,
@@ -61,9 +51,7 @@ export default function BekalQuest({
   kode: string;
   /** Terbuka kalau belum ada quest di grup ini yang selesai. */
   awalBuka: boolean;
-  /** Status kartu kilat grup ini; null kalau belum diketahui. */
-  kilat: StatusKilat | null;
-  /** Grup ini punya praktikum di akhir: tantangannya tampil di sana. */
+  /** Grup ini punya praktikum di akhir (hanya kalau praktikum dibuka). */
   adaPraktikum: boolean;
   /** Judul kecil di atas kartu, mis. "Langkah 1 · Pelajari". */
   langkah?: string | null;
@@ -76,10 +64,7 @@ export default function BekalQuest({
   const [k, setK] = useState<Keadaan>({ tahap: "diam" });
   // Naik tiap kali "Coba lagi" ditekan, supaya efek di bawah jalan ulang.
   const [percobaan, setPercobaan] = useState(0);
-  // Kartu "Kilat hari ini" di Beranda menautkan ke sini dengan #kilat.
-  const [buka, setBuka] = useState(
-    () => awalBuka || (typeof window !== "undefined" && window.location.hash === "#kilat"),
-  );
+  const [buka, setBuka] = useState(awalBuka);
 
   useEffect(() => {
     let batal = false;
@@ -198,24 +183,8 @@ export default function BekalQuest({
             </div>
           )}
 
-          {b.istilah.length > 0 && (
-            <div>
-              <Judul anak="Istilah yang perlu kamu kenal" />
-              <dl className="mt-1.5 space-y-1.5">
-                {b.istilah.map((i) => (
-                  <div key={i.nama} className="text-[13.5px] leading-snug">
-                    <dt className="inline font-semibold text-slate-900">{i.nama}</dt>
-                    <dd className="inline text-slate-600">: {i.arti}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          )}
-
-          {kilat && <KartuKilat slug={slug} kode={kode} istilah={b.istilah} awal={kilat} />}
-
-          {/* Kalau praktikumnya ada, tantangan ini jadi tugas di akhir grup. */}
-          {adaPraktikum ? (
+          {/* Praktikum hanya tampil kalau dibuka (lib/fitur.ts); tugasnya ada di akhir grup. */}
+          {adaPraktikum && (
             <button
               type="button"
               onClick={() => gulirKe("praktikum")}
@@ -228,14 +197,6 @@ export default function BekalQuest({
               </span>
               <ChevronRight className="size-4 shrink-0 text-violet-700" aria-hidden />
             </button>
-          ) : (
-            <div className="rounded-2xl bg-[#EEEAFE] px-3.5 py-3">
-              <p className="flex items-center gap-1.5 text-[12px] font-semibold text-violet-700">
-                <FlaskConical className="size-3.5" aria-hidden />
-                Coba sekarang, 15 sampai 30 menit
-              </p>
-              <p className="mt-1 text-[13.5px] leading-relaxed text-slate-800">{b.coba}</p>
-            </div>
           )}
 
           {b.cari.length > 0 && (
