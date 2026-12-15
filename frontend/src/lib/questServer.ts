@@ -20,6 +20,19 @@ export function env(nama: string): string | null {
   return v ? v : null;
 }
 
+/**
+ * NEXT_PUBLIC_* dibaca dengan nama tertulis, bukan lewat env(nama): hanya
+ * bentuk ini yang ditanam Next saat build. Di Cloudflare variabel ini hanya
+ * ada saat build, jadi process.env[nama] di server bernilai kosong dan route
+ * quest menjawab 503 (Bekal dan Mentor hilang dari layar).
+ */
+function rapi(v: string | undefined): string | null {
+  const t = v?.trim();
+  return t ? t : null;
+}
+const urlPublik = () => rapi(process.env.NEXT_PUBLIC_SUPABASE_URL);
+const anonPublik = () => rapi(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+
 /** Token dari header "Authorization: Bearer ...". */
 export function bearer(request: Request): string | null {
   const m = /^Bearer\s+(\S+)$/i.exec(request.headers.get("authorization") ?? "");
@@ -29,8 +42,8 @@ export function bearer(request: Request): string | null {
 const TANPA_SESI = { persistSession: false, autoRefreshToken: false } as const;
 
 export function klienPengguna(token: string): SupabaseClient | null {
-  const url = alamatSupabase(env("NEXT_PUBLIC_SUPABASE_URL"));
-  const anon = env("NEXT_PUBLIC_SUPABASE_ANON_KEY");
+  const url = alamatSupabase(urlPublik());
+  const anon = anonPublik();
   if (!url || !anon) return null;
   return createClient(url, anon, {
     auth: TANPA_SESI,
@@ -39,7 +52,7 @@ export function klienPengguna(token: string): SupabaseClient | null {
 }
 
 export function klienAdmin(): SupabaseClient | null {
-  const url = alamatSupabase(env("NEXT_PUBLIC_SUPABASE_URL"));
+  const url = alamatSupabase(urlPublik());
   const kunci = env("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !kunci) return null;
   return createClient(url, kunci, { auth: TANPA_SESI });

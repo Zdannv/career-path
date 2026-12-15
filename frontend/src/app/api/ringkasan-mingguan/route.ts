@@ -100,7 +100,7 @@ async function jalankan(request: Request): Promise<Response> {
     return Response.json({ error: "Tidak berwenang." }, { status: 401 });
   }
 
-  const supabaseUrl = alamatSupabase(env("NEXT_PUBLIC_SUPABASE_URL"));
+  const supabaseUrl = alamatSupabase(process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || null);
   const serviceKey = env("SUPABASE_SERVICE_ROLE_KEY");
   const resendKey = env("RESEND_API_KEY");
   const dari = env("EMAIL_FROM");
