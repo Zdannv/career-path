@@ -62,17 +62,14 @@ const MENU_BANTUAN: { label: string; href: string; icon: IkonKomponen }[] = [
 
 /**
  * Lockup "Navika | Career path journey" yang sama dengan halaman auth.
- *
- * Tujuannya ikut status masuk, seperti kebanyakan aplikasi web (GitHub,
- * Notion, Duolingo): yang belum masuk dibawa ke halaman depan, yang sudah
- * masuk dibawa ke Home aplikasinya. RequireAuth yang memulangkan ke
- * onboarding kalau onboarding belum tuntas.
+ * Logo selalu membawa ke halaman depan, baik sudah masuk maupun belum
+ * (permintaan Desember 2026); Home aplikasi dicapai lewat menu.
  */
-function Lockup({ masuk }: { masuk: boolean }) {
+function Lockup() {
   return (
     <Link
-      href={masuk ? HOME_AFTER_ONBOARDING : ROUTES.landing}
-      aria-label={masuk ? "Navika, ke Home" : "Navika, ke halaman depan"}
+      href={ROUTES.landing}
+      aria-label="Navika, ke halaman depan"
       className="flex select-none items-center gap-3"
     >
       <Image src="/navika-logo.png" alt="Navika" width={101} height={32} className="h-7 w-auto" priority />
@@ -208,7 +205,7 @@ export default function Navbar() {
     <nav className="sticky top-0 z-50 w-full border-b border-slate-100 bg-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
-          <Lockup masuk={!!user} />
+          <Lockup />
 
           <div className="hidden items-center gap-6 sm:flex">
             {user ? (

@@ -39,7 +39,7 @@ export function AppTopNav() {
   return (
     <header className="sticky top-0 z-30 hidden border-b border-slate-200 bg-white/95 backdrop-blur lg:block">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-6 px-8">
-        <Link href={ROUTES.beranda} aria-label="Navika, ke Home" className="flex items-center gap-3">
+        <Link href={ROUTES.landing} aria-label="Navika, ke halaman depan" className="flex items-center gap-3">
           <NavikaMark className="h-7 w-[21px] shrink-0 text-violet-600" />
           <span className="text-[17px] font-bold tracking-tight text-slate-900">Navika</span>
           <span className="h-6 w-px bg-slate-200" aria-hidden />
