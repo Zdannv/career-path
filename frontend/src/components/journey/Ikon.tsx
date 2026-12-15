@@ -42,10 +42,10 @@ import {
   ShieldAlert,
   UserRoundCog,
   Users,
-  type LucideIcon,
-} from "lucide-react";
+  type IkonKomponen,
+} from "@/components/ikon";
 
-const PETA: Record<string, LucideIcon> = {
+const PETA: Record<string, IkonKomponen> = {
   BookOpenCheck,
   Brain,
   BriefcaseBusiness,

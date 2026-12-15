@@ -21,7 +21,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { BadgeCheck, Check, Link2, Loader2, Printer } from "lucide-react";
+import { BadgeCheck, Check, Link2, Loader2, Printer } from "@/components/ikon";
 import { ROUTES, sertifikatPath } from "@/lib/routes";
 import { ambilSertifikat, rapikanKode, type Sertifikat } from "@/lib/sertifikat";
 import { siteUrl } from "@/lib/siteUrl";

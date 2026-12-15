@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Loader2, MailSearch, TriangleAlert, TimerReset, Undo2 } from "lucide-react";
+import { Loader2, MailSearch, TriangleAlert, TimerReset, Undo2 } from "@/components/ikon";
 import { supabase } from "@/lib/supabaseClient";
 import { pesanAuth } from "@/lib/pesanAuth";
 import { siteUrl } from "@/lib/siteUrl";

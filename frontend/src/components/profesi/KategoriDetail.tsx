@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/ikon";
 import StickyCta from "@/components/profesi/StickyCta";
 import DetailHeader from "@/components/profesi/DetailHeader";
 import TabSwitch from "@/components/profesi/TabSwitch";

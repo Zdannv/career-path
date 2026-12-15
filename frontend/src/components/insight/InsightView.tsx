@@ -43,14 +43,14 @@ import {
   UsersRound,
   Wallet,
   X,
-  type LucideIcon,
-} from "lucide-react";
+  type IkonKomponen,
+} from "@/components/ikon";
 import { AppBottomNav, AppTopNav } from "@/components/explore/AppNav";
 import { formatSalary, searchCareerCards, type CareerCard } from "@/lib/explore";
 import { INSIGHT, type IkonInsight, type Insight, type ProfesiInsight } from "@/lib/insightIndustri";
 import { ROUTES, profesiPath } from "@/lib/routes";
 
-const IKON: Record<IkonInsight, LucideIcon> = {
+const IKON: Record<IkonInsight, IkonKomponen> = {
   pembayaran: Wallet, bank: Landmark, hotel: Hotel, wisata: Palmtree, makanan: ConciergeBell,
   acara: CalendarDays, bangunan: Building2, kawasan: Building, properti: BadgeDollarSign,
   rute: IkonRute, katalog: FileStack, operasional: Settings2, data: DatabaseZap,

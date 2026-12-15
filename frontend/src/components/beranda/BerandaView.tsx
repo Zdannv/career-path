@@ -53,22 +53,18 @@ import {
   ChevronRight,
   FileText,
   Flame,
-  Hourglass,
   Loader2,
-  Mail,
-  PartyPopper,
   Play,
-  RefreshCw,
   RotateCw,
   Sparkles,
-  Target,
   Timer,
   Zap,
-} from "lucide-react";
+} from "@/components/ikon";
 import { AppBottomNav, AppTopNav } from "@/components/explore/AppNav";
 import PromoBanner from "@/components/explore/PromoBanner";
 import KilatPopup from "@/components/beranda/KilatPopup";
 import IkonGrup, { IkonPolos } from "@/components/quest/IkonGrup";
+import Ikon3D from "@/components/Ikon3D";
 import {
   ambilPekan,
   hariAktifPekan,
@@ -188,8 +184,8 @@ function KartuTujuan({ nama, level }: { nama: string; level: LevelXp | null }) {
       href={ROUTES.roadmap}
       className={`group flex items-center gap-3.5 rounded-2xl bg-white p-4 ring-1 ring-violet-100 transition hover:ring-violet-300 ${BAYANG_UNGU}`}
     >
-      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#7033FF] text-white">
-        <Target className="size-5" aria-hidden />
+      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-50 to-[#EEEAFE] ring-1 ring-violet-100">
+        <Ikon3D nama="target" className="size-9" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center justify-between gap-2">
@@ -320,8 +316,8 @@ function QuestLain({ quests }: { quests: WeeklyQuest[] }) {
 function KartuTuntas({ karier }: { karier: string | null }) {
   return (
     <section className="flex items-start gap-3.5 rounded-[20px] bg-gradient-to-br from-emerald-50 to-white p-5 ring-1 ring-emerald-100">
-      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-emerald-500 text-white">
-        <PartyPopper className="size-5" aria-hidden />
+      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white ring-1 ring-emerald-100">
+        <Ikon3D nama="pesta" className="size-9" />
       </span>
       <div className="min-w-0">
         <h3 className="text-[16px] font-bold text-emerald-900">Semua quest sudah selesai</h3>
@@ -348,8 +344,8 @@ function KartuTuntas({ karier }: { karier: string | null }) {
 function KartuMenunggu() {
   return (
     <section className={`flex items-start gap-3.5 p-5 ${KARTU}`}>
-      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-slate-100 text-slate-500">
-        <Hourglass className="size-5" aria-hidden />
+      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-slate-50 ring-1 ring-slate-100">
+        <Ikon3D nama="jam-pasir" className="size-9" />
       </span>
       <div className="min-w-0">
         <h3 className="text-[16px] font-bold text-slate-900">Belum ada quest yang bisa dikerjakan</h3>
@@ -481,11 +477,11 @@ function KartuStreak({
           <span
             className={`grid size-14 shrink-0 place-items-center rounded-2xl ${
               menyala
-                ? "bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-[0_8px_18px_-8px_rgba(249,115,22,0.9)]"
-                : "bg-slate-100 text-slate-300"
+                ? "bg-gradient-to-br from-amber-100 to-orange-200/70 ring-1 ring-orange-200"
+                : "bg-slate-100"
             }`}
           >
-            <Flame className="size-7" fill="currentColor" aria-hidden />
+            <Ikon3D nama="api" className="size-10" redup={!menyala} />
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
@@ -569,13 +565,13 @@ function KartuKilatHarian({ k, onLulus }: { k: KilatHarian; onLulus: () => void 
       <div className="relative flex items-start gap-3.5">
         <span
           className={`grid size-12 shrink-0 place-items-center rounded-2xl ${
-            sudah ? "bg-emerald-400 text-emerald-950" : "bg-amber-300 text-[#2B1170]"
+            sudah ? "bg-emerald-400 text-emerald-950" : "bg-white/10 ring-1 ring-white/15"
           }`}
         >
           {sudah ? (
             <Check className="size-6" strokeWidth={3} aria-hidden />
           ) : (
-            <Zap className="size-6" fill="currentColor" aria-hidden />
+            <Ikon3D nama="kilat" className="size-9" />
           )}
         </span>
         <div className="min-w-0 flex-1">
@@ -630,8 +626,8 @@ function KartuCheckin({ c }: { c: CheckinState }) {
   return (
     <section className="relative overflow-hidden rounded-[20px] bg-[#EEEAFE] p-4 sm:flex sm:items-center sm:gap-5 sm:p-5">
       <div className="flex min-w-0 flex-1 items-start gap-3.5">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white text-violet-600 shadow-sm">
-          <RefreshCw className="size-5" aria-hidden />
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white shadow-sm">
+          <Ikon3D nama="toga" className="size-9" />
         </span>
         <div className="min-w-0">
           <p className="text-[12px] font-bold text-violet-600">Check-in {c.periode_label}</p>
@@ -759,11 +755,11 @@ function KartuEmail({ awal }: { awal: EmailMingguan }) {
     <section className={`p-4 ${KARTU}`}>
       <div className="flex items-start gap-3.5">
         <span
-          className={`grid size-11 shrink-0 place-items-center rounded-2xl ${
-            aktif ? "bg-emerald-50 text-emerald-600" : "bg-violet-50 text-violet-600"
+          className={`grid size-12 shrink-0 place-items-center rounded-2xl ${
+            aktif ? "bg-emerald-50 text-emerald-600" : "bg-violet-50 ring-1 ring-violet-100"
           }`}
         >
-          {aktif ? <Check className="size-5" aria-hidden /> : <Mail className="size-5" aria-hidden />}
+          {aktif ? <Check className="size-5" aria-hidden /> : <Ikon3D nama="surat" className="size-9" />}
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="text-[15px] font-semibold text-slate-900">
@@ -1112,8 +1108,8 @@ export default function BerandaView() {
                       />
                       {tenggat.length === 0 ? (
                         <div className="mt-3 flex items-center gap-3.5 rounded-[20px] border border-dashed border-slate-300 px-4 py-5">
-                          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-violet-50 text-violet-600">
-                            <CalendarClock className="size-5" aria-hidden />
+                          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-violet-50 ring-1 ring-violet-100">
+                            <Ikon3D nama="kalender" className="size-9" />
                           </span>
                           <p className="text-[13px] leading-relaxed text-slate-500">
                             Belum ada tenggat. Simpan peluang yang Kamu incar atau catat tenggatmu

@@ -24,7 +24,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Loader2, Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowLeft, Loader2, Search, SlidersHorizontal, X } from "@/components/ikon";
 import KartuHasil from "@/components/profesi/KartuHasil";
 import FilterSheet from "@/components/profesi/FilterSheet";
 import {

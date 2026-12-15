@@ -12,7 +12,7 @@
  */
 
 import Link from "next/link";
-import { CalendarClock } from "lucide-react";
+import { CalendarClock } from "@/components/ikon";
 import { kalimatLaju, type RoadmapWaktu } from "@/lib/roadmapJourney";
 import { ROUTES } from "@/lib/routes";
 import { bulanTahun } from "@/lib/tanggal";

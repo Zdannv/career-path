@@ -30,7 +30,7 @@ import {
   Loader2,
   Plus,
   Trash2,
-} from "lucide-react";
+} from "@/components/ikon";
 import { AppTopNav } from "@/components/explore/AppNav";
 import Sheet from "@/components/profesi/Sheet";
 import {

@@ -30,7 +30,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Check, Copy, Loader2, MessageCircle } from "lucide-react";
+import { BookOpen, Check, Copy, Loader2, MessageCircle } from "@/components/ikon";
 import Sheet from "@/components/profesi/Sheet";
 import MetaQuest from "@/components/quest/MetaQuest";
 import { MAKS_JAWABAN, MIN_JAWABAN, tautanSumber, type Quest, type QuestGrup } from "@/lib/quest";

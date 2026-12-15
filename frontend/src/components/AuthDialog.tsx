@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
-import { X } from "lucide-react";
+import { X } from "@/components/ikon";
 
 type AuthDialogProps = {
   /** Small label in the top-left of the dialog, e.g. "Email Terkirim". */

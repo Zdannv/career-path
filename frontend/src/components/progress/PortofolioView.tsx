@@ -21,7 +21,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, CircleCheck, Copy, Printer } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CircleCheck, Copy, Printer } from "@/components/ikon";
 import { AppTopNav } from "@/components/explore/AppNav";
 import {
   ambilPortofolio,

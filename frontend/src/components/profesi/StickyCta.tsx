@@ -8,7 +8,7 @@
  * di atas teks yang lewat di belakangnya.
  */
 
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "@/components/ikon";
 
 export default function StickyCta({
   label,

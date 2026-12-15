@@ -22,7 +22,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Printer } from "lucide-react";
+import { ArrowLeft, Printer } from "@/components/ikon";
 import { AppTopNav } from "@/components/explore/AppNav";
 import { pesanLaju } from "@/components/roadmap/RencanaWaktu";
 import { LABEL_LISENSI, ambilLisensi, type Lisensi } from "@/lib/peluang";

@@ -4,7 +4,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Compass } from "lucide-react";
+import { ArrowRight, Compass } from "@/components/ikon";
 import { ROUTES } from "@/lib/routes";
 
 export default function DoneScreen() {

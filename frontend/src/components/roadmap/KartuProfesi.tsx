@@ -9,7 +9,7 @@
  */
 
 import Link from "next/link";
-import { Info } from "lucide-react";
+import { Info } from "@/components/ikon";
 import { profesiPath } from "@/lib/routes";
 
 export default function KartuProfesi({

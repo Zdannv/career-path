@@ -20,7 +20,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Loader2, Search, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, Loader2, Search, SlidersHorizontal } from "@/components/ikon";
 import Sorot from "@/components/profesi/Sorot";
 import { kelasChipSkor } from "@/lib/bandSkor";
 import { gajiKartu, searchCareers, type KartuProfesi } from "@/lib/careerDetail";

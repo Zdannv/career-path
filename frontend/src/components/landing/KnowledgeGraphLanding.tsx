@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import { X, ZoomIn } from "lucide-react";
+import { X, ZoomIn } from "@/components/ikon";
 
 const SRC = "/landing/knowledge-graph.webp";
 const ALT =

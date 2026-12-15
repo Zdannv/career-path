@@ -15,7 +15,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, ChevronRight, CornerUpLeft, Home, Save, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, CornerUpLeft, Home, Save, X } from "@/components/ikon";
 import { REVIEW_STEP, TOTAL_STEPS, type DnaLayerStep } from "@/lib/careerDna";
 import DnaStepper from "@/components/career-dna/DnaStepper";
 import DoneScreen from "@/components/career-dna/DoneScreen";

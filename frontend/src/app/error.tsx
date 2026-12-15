@@ -14,7 +14,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { Home, LifeBuoy, RotateCw } from "lucide-react";
+import { Home, LifeBuoy, RotateCw } from "@/components/ikon";
 import { ROUTES } from "@/lib/routes";
 
 export default function GalatHalaman({

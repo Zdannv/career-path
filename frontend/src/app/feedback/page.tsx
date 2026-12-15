@@ -4,7 +4,7 @@ import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { AlertCircle, ArrowLeft, Loader2, Send, Star } from "lucide-react";
+import { AlertCircle, ArrowLeft, Loader2, Send, Star } from "@/components/ikon";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabaseClient";
 import { ROUTES } from "@/lib/routes";
@@ -222,7 +222,8 @@ function FeedbackForm() {
                         className="cursor-pointer rounded-lg p-1 transition-transform hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#7033FF]"
                       >
                         <Star
-                          className={`size-8 ${nyala ? "fill-amber-400 text-amber-400" : "text-slate-300"}`}
+                          weight={nyala ? "fill" : "duotone"}
+                          className={`size-8 ${nyala ? "text-amber-400" : "text-slate-300"}`}
                         />
                       </button>
                     );

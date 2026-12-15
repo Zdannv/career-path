@@ -16,7 +16,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ExternalLink, Loader2, Star } from "lucide-react";
+import { ExternalLink, Loader2, Star } from "@/components/ikon";
 import { AppTopNav } from "@/components/explore/AppNav";
 import { pesanGalat } from "@/lib/quest";
 import {
@@ -187,7 +187,8 @@ function KartuKiriman({ k, onSelesai }: { k: KirimanReview; onSelesai: () => voi
                     className="rounded p-0.5"
                   >
                     <Star
-                      className={`size-5 ${bintang !== null && n <= bintang ? "fill-amber-400 text-amber-400" : "text-slate-300"}`}
+                      weight={bintang !== null && n <= bintang ? "fill" : "duotone"}
+                      className={`size-5 ${bintang !== null && n <= bintang ? "text-amber-400" : "text-slate-300"}`}
                       aria-hidden
                     />
                   </button>

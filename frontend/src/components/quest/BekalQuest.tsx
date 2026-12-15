@@ -26,7 +26,8 @@
  */
 
 import { useEffect, useState } from "react";
-import { ChevronDown, ChevronRight, ClipboardCheck, RotateCw, Sparkles } from "lucide-react";
+import { ChevronDown, ChevronRight, ClipboardCheck, RotateCw, Sparkles } from "@/components/ikon";
+import Ikon3D from "@/components/Ikon3D";
 import { JudulLangkah, gulirKe } from "@/components/quest/AlurGrup";
 import { IkonGoogle, IkonYoutube } from "@/components/quest/TipsBanner";
 import { ambilBekal, tautanCari, type Bekal } from "@/lib/questBekal";
@@ -159,8 +160,8 @@ export default function BekalQuest({
         aria-expanded={buka}
         className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
       >
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#EEEAFE] text-violet-700">
-          <Sparkles className="size-4" aria-hidden />
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#EEEAFE] ring-1 ring-violet-100">
+          <Ikon3D nama="buku" className="size-8" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[15px] font-bold text-slate-900">Apa yang Kamu dapatkan</span>

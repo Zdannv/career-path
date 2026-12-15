@@ -11,7 +11,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Compass, Home } from "lucide-react";
+import { Compass, Home } from "@/components/ikon";
 import { supabase } from "@/lib/supabaseClient";
 import { HOME_AFTER_ONBOARDING, ROUTES } from "@/lib/routes";
 

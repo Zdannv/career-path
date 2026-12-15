@@ -10,7 +10,7 @@
  */
 
 import Image from "next/image";
-import { X } from "lucide-react";
+import { X } from "@/components/ikon";
 
 type Props = {
   onCancel: () => void;

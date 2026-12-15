@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, GraduationCap } from "lucide-react";
+import { ArrowRight, GraduationCap } from "@/components/ikon";
 import { supabase } from "@/lib/supabaseClient";
 import { getKampusRelevan, type KampusRelevan } from "@/lib/careerDetail";
 

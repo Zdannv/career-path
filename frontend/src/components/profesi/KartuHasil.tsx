@@ -10,7 +10,7 @@
  */
 
 import Link from "next/link";
-import { BarChart3, Building2, ChevronRight, CircleDollarSign, PieChart } from "lucide-react";
+import { BarChart3, Building2, ChevronRight, CircleDollarSign, PieChart } from "@/components/ikon";
 import { gajiKartu, type KartuProfesi } from "@/lib/careerDetail";
 import { bandDariSkor, kelasChipSkor, labelBand } from "@/lib/bandSkor";
 

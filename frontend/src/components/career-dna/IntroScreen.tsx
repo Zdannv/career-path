@@ -3,7 +3,7 @@
 /** Layar pembuka Career DNA. */
 
 import Image from "next/image";
-import { ArrowRight, Timer } from "lucide-react";
+import { ArrowRight, Timer } from "@/components/ikon";
 
 export default function IntroScreen({
   onStart,

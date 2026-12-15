@@ -14,7 +14,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { ChevronDown, Loader2, MessageCircle } from "lucide-react";
+import { ChevronDown, Loader2, MessageCircle } from "@/components/ikon";
 import { LABEL_NILAI, mintaUmpanBalik, type UmpanBalik } from "@/lib/questBekal";
 
 function Bagian({ judul, isi }: { judul: string; isi: string }) {

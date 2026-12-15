@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useId, useState } from "react";
-import { Eye, EyeOff, type LucideIcon } from "lucide-react";
+import { Eye, EyeOff, type IkonKomponen } from "@/components/ikon";
 
 type AuthFieldProps = {
   label: string;
-  icon: LucideIcon;
+  icon: IkonKomponen;
   type?: "text" | "email" | "password";
   value: string;
   onChange: (value: string) => void;

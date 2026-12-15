@@ -5,7 +5,7 @@
  * estimasi pencapaian.
  */
 
-import { ArrowRight, Building2, TrendingUp, Timer, Wallet } from "lucide-react";
+import { ArrowRight, Building2, TrendingUp, Timer, Wallet } from "@/components/ikon";
 import type { SubIndustri } from "@/lib/careerDetail";
 
 export function KartuDemand({

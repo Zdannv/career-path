@@ -10,7 +10,7 @@
  */
 
 import Link from "next/link";
-import { ArrowLeft, Hammer } from "lucide-react";
+import { ArrowLeft, Hammer } from "@/components/ikon";
 import { AppBottomNav, AppTopNav } from "@/components/explore/AppNav";
 import { ROUTES } from "@/lib/routes";
 

@@ -16,7 +16,7 @@
  */
 
 import { useState } from "react";
-import { Check, Loader2, Zap } from "lucide-react";
+import { Check, Loader2, Zap } from "@/components/ikon";
 import { pesanGalat } from "@/lib/quest";
 import { selesaikanKilat, type HasilKilat, type StatusKilat } from "@/lib/questPraktik";
 

@@ -14,7 +14,7 @@
 
 import { useEffect, useState } from "react";
 import { ingat, ingatan } from "@/lib/cacheLayar";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/ikon";
 import {
   countDisimpan,
   getByActivity,

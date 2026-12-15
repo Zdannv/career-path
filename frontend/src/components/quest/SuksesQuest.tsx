@@ -19,7 +19,7 @@
 import { useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ClipboardCheck, Compass } from "lucide-react";
+import { ArrowRight, ClipboardCheck, Compass } from "@/components/ikon";
 import { ROUTES } from "@/lib/routes";
 import type { HasilSelesai } from "@/lib/quest";
 

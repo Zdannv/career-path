@@ -25,7 +25,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Award, Check, ClipboardCheck, ExternalLink, Loader2, Lock, Star, X } from "lucide-react";
+import { Award, Check, ClipboardCheck, ExternalLink, Loader2, Lock, Star, X } from "@/components/ikon";
 import { JudulLangkah } from "@/components/quest/AlurGrup";
 import { pesanGalat } from "@/lib/quest";
 import {
@@ -66,7 +66,8 @@ function Bintang({ n }: { n: number }) {
       {[1, 2, 3, 4, 5].map((i) => (
         <Star
           key={i}
-          className={`size-4 ${i <= n ? "fill-amber-400 text-amber-400" : "text-slate-300"}`}
+          weight={i <= n ? "fill" : "duotone"}
+          className={`size-4 ${i <= n ? "text-amber-400" : "text-slate-300"}`}
           aria-hidden
         />
       ))}

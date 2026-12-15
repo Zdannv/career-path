@@ -13,7 +13,7 @@ import {
   Trophy,
   Check,
   Globe,
-} from "lucide-react";
+} from "@/components/ikon";
 import { supabase } from "@/lib/supabaseClient";
 import { postLoginDestination, HOME_AFTER_ONBOARDING } from "@/lib/postAuth";
 import { ROUTES } from "@/lib/routes";

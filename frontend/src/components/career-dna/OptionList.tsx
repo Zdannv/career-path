@@ -15,7 +15,7 @@
  * lain tetap lega. Menekannya melepas pilihan itu.
  */
 
-import { Check } from "lucide-react";
+import { Check } from "@/components/ikon";
 import type { DnaAttributeOption } from "@/lib/careerDna";
 
 type Props = {

@@ -11,7 +11,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2 } from "@/components/ikon";
 import { AppTopNav } from "@/components/explore/AppNav";
 import { ambilPencapaian, type Pencapaian } from "@/lib/progress";
 import { ROUTES } from "@/lib/routes";

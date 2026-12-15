@@ -15,7 +15,7 @@
  */
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/ikon";
 import { heroTahap, teksLevel, type LevelXp } from "@/lib/roadmapJourney";
 import { ROUTES } from "@/lib/routes";
 

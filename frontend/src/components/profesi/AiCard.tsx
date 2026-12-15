@@ -9,7 +9,7 @@
  */
 
 import Image from "next/image";
-import { Info } from "lucide-react";
+import { Info } from "@/components/ikon";
 import Sheet from "@/components/profesi/Sheet";
 import { nadaKetahanan } from "@/lib/careerDetail";
 

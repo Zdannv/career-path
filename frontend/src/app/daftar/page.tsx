@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Mail, Lock, AlertCircle, UserRound } from "lucide-react";
+import { Mail, Lock, AlertCircle, UserRound } from "@/components/ikon";
 import { supabase } from "@/lib/supabaseClient";
 import { pesanAuth } from "@/lib/pesanAuth";
 import { siteUrl } from "@/lib/siteUrl";

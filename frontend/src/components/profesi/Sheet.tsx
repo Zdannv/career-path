@@ -10,7 +10,7 @@
  */
 
 import { useEffect } from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/ikon";
 
 export default function Sheet({
   buka,

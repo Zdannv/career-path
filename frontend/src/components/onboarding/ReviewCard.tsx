@@ -1,10 +1,10 @@
 import React from "react";
-import type { LucideIcon } from "lucide-react";
+import type { IkonKomponen } from "@/components/ikon";
 
 export type ReviewRow = { label: string; value: string };
 
 type ReviewCardProps = {
-  icon: LucideIcon;
+  icon: IkonKomponen;
   title: string;
   subtitle: string;
   rows: ReviewRow[];

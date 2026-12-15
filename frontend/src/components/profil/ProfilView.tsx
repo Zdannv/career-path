@@ -41,8 +41,8 @@ import {
   Mail,
   Medal,
   NotepadText,
-  type LucideIcon,
-} from "lucide-react";
+  type IkonKomponen,
+} from "@/components/ikon";
 import Sheet from "@/components/profesi/Sheet";
 import { pesanGalat } from "@/lib/quest";
 import {
@@ -110,7 +110,7 @@ export function Kotak({
   );
 }
 
-const IKON_NOTIF: Record<JenisNotifikasi, LucideIcon> = {
+const IKON_NOTIF: Record<JenisNotifikasi, IkonKomponen> = {
   QUEST_MINGGUAN: NotepadText,
   BADGE: Medal,
   LEVEL: Layers,

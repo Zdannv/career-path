@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ArrowRight, Check, Loader2, Undo2 } from "lucide-react";
+import { ArrowRight, Check, Loader2, Undo2 } from "@/components/ikon";
 
 type StepFooterProps = {
   primaryLabel: string;

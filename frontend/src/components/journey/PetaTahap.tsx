@@ -17,7 +17,7 @@
  * pembaca layar tanpa perlakuan khusus.
  */
 
-import { Check, Lock } from "lucide-react";
+import { Check, Lock } from "@/components/ikon";
 import type { Tahap } from "@/lib/roadmapJourney";
 
 const TINGGI = 180;

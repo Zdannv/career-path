@@ -8,7 +8,7 @@
  * "Yang Sudah Kamu Dapatkan": janji yang sama, sekarang sudah ditepati.
  */
 
-import { Check, Gift, Trophy } from "lucide-react";
+import { Check, Gift, Trophy } from "@/components/ikon";
 
 export default function HasilBox({ hasil, selesai = false }: { hasil: string[]; selesai?: boolean }) {
   if (!hasil.length) return null;

@@ -17,7 +17,7 @@ import {
   Building,
   Check,
   ChevronDown,
-} from "lucide-react";
+} from "@/components/ikon";
 import type { DnaLayerStep } from "@/lib/careerDna";
 
 const IKON: Record<string, typeof Building2> = {

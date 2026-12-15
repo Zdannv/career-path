@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { X } from "lucide-react";
+import { X } from "@/components/ikon";
 
 type AuthPageShellProps = {
   children: React.ReactNode;

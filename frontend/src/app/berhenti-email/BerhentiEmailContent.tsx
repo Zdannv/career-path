@@ -11,7 +11,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CircleCheck, Loader2, MailX } from "lucide-react";
+import { CircleCheck, Loader2, MailX } from "@/components/ikon";
 import AuthBrandHeader from "@/components/AuthBrandHeader";
 import AuthPageShell from "@/components/AuthPageShell";
 import { berhentiEmailMingguan, tokenSah } from "@/lib/emailMingguan";

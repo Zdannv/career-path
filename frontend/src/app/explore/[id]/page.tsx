@@ -9,7 +9,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/ikon";
 import { getCareerDetail, type CareerDetail } from "@/lib/careerDetail";
 import { ROUTES } from "@/lib/routes";
 import RequireAuth from "@/components/RequireAuth";

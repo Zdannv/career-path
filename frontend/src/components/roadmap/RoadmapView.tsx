@@ -24,7 +24,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ingat, ingatan } from "@/lib/cacheLayar";
 import Link from "next/link";
-import { CalendarClock, ChevronRight, Printer } from "lucide-react";
+import { CalendarClock, ChevronRight, Printer } from "@/components/ikon";
 import { AppBottomNav, AppTopNav } from "@/components/explore/AppNav";
 import JalurPendidikan from "@/components/roadmap/JalurPendidikan";
 import { ambilBeranda, pesanGalat, type QuestBeranda } from "@/lib/quest";

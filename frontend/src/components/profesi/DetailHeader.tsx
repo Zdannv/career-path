@@ -9,7 +9,7 @@
  */
 
 import { useRouter } from "next/navigation";
-import { ArrowLeft, BookmarkCheck, BookmarkPlus } from "lucide-react";
+import { ArrowLeft, BookmarkCheck, BookmarkPlus } from "@/components/ikon";
 
 export default function DetailHeader({
   judul,
@@ -47,7 +47,7 @@ export default function DetailHeader({
           className={`rounded-full p-1.5 transition-colors hover:bg-slate-100 ${disimpan ? "text-violet-600" : "text-slate-700"}`}
         >
           {disimpan ? (
-            <BookmarkCheck className="size-5 fill-violet-100" aria-hidden />
+            <BookmarkCheck className="size-5" aria-hidden />
           ) : (
             <BookmarkPlus className="size-5" aria-hidden />
           )}

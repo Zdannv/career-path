@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2 } from "@/components/ikon";
 import { AppBottomNav, AppTopNav } from "@/components/explore/AppNav";
 import KartuHasil from "@/components/profesi/KartuHasil";
 import {

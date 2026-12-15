@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/components/ikon";
 import { ROUTES } from "@/lib/routes";
 
 export type BagianLegal = { id: string; judul: string; isi: React.ReactNode };

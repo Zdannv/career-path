@@ -17,7 +17,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, House, Map, Route, ClipboardList, LineChart } from "lucide-react";
+import { Compass, House, Map, Route, ClipboardList, LineChart } from "@/components/ikon";
 import NavikaMark from "@/components/explore/NavikaMark";
 import { ROUTES } from "@/lib/routes";
 

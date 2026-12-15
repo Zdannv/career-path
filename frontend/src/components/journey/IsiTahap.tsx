@@ -27,7 +27,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronRight, Lock } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronRight, Lock } from "@/components/ikon";
 import HasilBox from "@/components/journey/HasilBox";
 import Ikon from "@/components/journey/Ikon";
 import Sheet from "@/components/profesi/Sheet";

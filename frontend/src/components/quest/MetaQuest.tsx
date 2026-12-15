@@ -3,7 +3,7 @@
  * Quest tanpa durasi (Asah Pengalaman, Siap Berkarier) hanya menampilkan XP.
  */
 
-import { Layers, Timer } from "lucide-react";
+import { Layers, Timer } from "@/components/ikon";
 import { rentangMenit } from "@/lib/quest";
 
 export default function MetaQuest({

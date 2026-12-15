@@ -9,7 +9,7 @@
  * cara tercepat membuat tab ini terlihat tidak rapi.
  */
 
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/ikon";
 
 export function Blok({
   judul,

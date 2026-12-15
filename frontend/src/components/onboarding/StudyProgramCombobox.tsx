@@ -9,7 +9,7 @@ import React, {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { Search, ChevronsUpDown, Check, Plus, Sparkles } from "lucide-react";
+import { Search, ChevronsUpDown, Check, Plus, Sparkles } from "@/components/ikon";
 import { prodiTerdekat, searchStudyPrograms, type StudyProgram } from "@/lib/education";
 
 export type StudyProgramValue = { id: number | null; label: string | null; custom: boolean };

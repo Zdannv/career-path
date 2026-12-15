@@ -7,8 +7,8 @@ import {
   MessageCircleQuestion,
   Send,
   UserX,
-  type LucideIcon,
-} from "lucide-react";
+  type IkonKomponen,
+} from "@/components/ikon";
 import { ROUTES } from "@/lib/routes";
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   description: "Jawaban untuk pertanyaan yang sering diajukan tentang Navika, dan cara menghubungi tim.",
 };
 
-const AKSI: { judul: string; isi: string; href: string; icon: LucideIcon }[] = [
+const AKSI: { judul: string; isi: string; href: string; icon: IkonKomponen }[] = [
   {
     judul: "Laporkan masalah",
     isi: "Ada halaman yang error atau tombol yang tidak berfungsi?",

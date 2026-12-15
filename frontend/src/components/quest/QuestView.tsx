@@ -26,7 +26,8 @@ import { useEffect, useState } from "react";
 import { ingat, ingatan } from "@/lib/cacheLayar";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ClipboardCheck, Flame, Lock, NotepadText } from "lucide-react";
+import { ArrowUpRight, ClipboardCheck, Lock, NotepadText } from "@/components/ikon";
+import Ikon3D from "@/components/Ikon3D";
 import { AppBottomNav, AppTopNav } from "@/components/explore/AppNav";
 import IkonGrup from "@/components/quest/IkonGrup";
 import TipsBanner from "@/components/quest/TipsBanner";
@@ -110,11 +111,11 @@ export function PitaStreak({ s }: { s: Streak }) {
       }`}
     >
       <span
-        className={`grid size-10 shrink-0 place-items-center rounded-full ${
-          menyala ? "bg-orange-500 text-white" : "bg-slate-200 text-slate-400"
+        className={`grid size-12 shrink-0 place-items-center rounded-2xl ${
+          menyala ? "bg-gradient-to-br from-amber-100 to-orange-200/70 ring-1 ring-orange-200" : "bg-slate-100"
         }`}
       >
-        <Flame className="size-5" aria-hidden />
+        <Ikon3D nama="api" className="size-9" redup={!menyala} />
       </span>
       <div className="min-w-0 flex-1 leading-tight">
         <p className="text-[15px] font-bold text-slate-900">

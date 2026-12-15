@@ -8,7 +8,7 @@
  * pun, terbaca pembaca layar, dan kalimatnya datang dari database.
  */
 
-import { Sparkles } from "lucide-react";
+import { Sparkles } from "@/components/ikon";
 import type { Tips } from "@/lib/quest";
 
 const RAGAM = {

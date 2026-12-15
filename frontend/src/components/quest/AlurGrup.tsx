@@ -18,7 +18,7 @@
  * hanya menggambar.
  */
 
-import { Check, Clock, Lock, RotateCcw } from "lucide-react";
+import { Check, Clock, Lock, RotateCcw } from "@/components/ikon";
 
 export type KeadaanLangkah = "selesai" | "aktif" | "nanti" | "kunci" | "menunggu" | "revisi";
 

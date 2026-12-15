@@ -38,7 +38,7 @@ import {
   GraduationCap,
   ScrollText,
   Sparkles,
-} from "lucide-react";
+} from "@/components/ikon";
 import { LABEL_LISENSI, type Lisensi } from "@/lib/peluang";
 import { rentangTahun, type Jalur, type Langkah } from "@/lib/roadmapJourney";
 

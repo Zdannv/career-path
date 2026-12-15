@@ -9,7 +9,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronDown, Info, PieChart } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Info, PieChart } from "@/components/ikon";
 import MatchGauge from "@/components/profesi/MatchGauge";
 import { type Alasan, type PeringkatMatch } from "@/lib/careerDetail";
 import { bandDariSkor, labelBand, nadaBand } from "@/lib/bandSkor";

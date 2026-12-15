@@ -22,7 +22,7 @@
  */
 
 import Link from "next/link";
-import { ArrowRight, Check, Clock, Lock, ScrollText, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Clock, Lock, ScrollText, Sparkles } from "@/components/ikon";
 import type { QuestBeranda } from "@/lib/quest";
 import type { RoadmapWaktu, Tahap, TahapWaktu } from "@/lib/roadmapJourney";
 import { ROUTES, questGrupPath } from "@/lib/routes";

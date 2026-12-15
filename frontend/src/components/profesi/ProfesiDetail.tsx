@@ -25,7 +25,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, FileBadge, Loader2, Lock, ScrollText } from "lucide-react";
+import { ArrowRight, FileBadge, Loader2, Lock, ScrollText } from "@/components/ikon";
 import DetailHeader from "@/components/profesi/DetailHeader";
 import MatchBlock from "@/components/profesi/MatchBlock";
 import StickyCta from "@/components/profesi/StickyCta";

@@ -14,7 +14,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Bookmark, Building2, ChevronRight, Dna, X } from "lucide-react";
+import { ArrowRight, Bookmark, Building2, ChevronRight, Dna, X } from "@/components/ikon";
 import type { CareerCard, SubIndustriRekomendasi } from "@/lib/explore";
 import { ROUTES, profesiPath } from "@/lib/routes";
 import { kelasChipSkor } from "@/lib/bandSkor";

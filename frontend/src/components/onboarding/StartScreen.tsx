@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/ikon";
 import OnboardingIllustration from "./OnboardingIllustration";
 import { StepList, type StepMeta } from "./StepSidebar";
 

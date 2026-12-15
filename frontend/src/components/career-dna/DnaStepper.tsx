@@ -9,7 +9,7 @@
  */
 
 import Image from "next/image";
-import { Check } from "lucide-react";
+import { Check } from "@/components/ikon";
 import type { StepMeta } from "@/components/career-dna/StepHeaderBar";
 
 type Props = {

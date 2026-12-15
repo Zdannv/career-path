@@ -11,7 +11,7 @@
  */
 
 import Link from "next/link";
-import { BarChart3, CircleDollarSign, History, ChevronRight, PieChart, Building2 } from "lucide-react";
+import { BarChart3, CircleDollarSign, History, ChevronRight, PieChart, Building2 } from "@/components/ikon";
 import {
   formatDuration,
   formatSalary,

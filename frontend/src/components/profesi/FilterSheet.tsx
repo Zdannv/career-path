@@ -13,7 +13,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowRight, ChevronDown, ChevronUp, Loader2 } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronUp, Loader2 } from "@/components/ikon";
 import Sheet from "@/components/profesi/Sheet";
 import { countCareers, type Filter, type OpsiFilter } from "@/lib/careerDetail";
 

@@ -43,7 +43,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, Check, ChevronDown, CircleCheck, Loader2, Lock } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, ChevronDown, CircleCheck, Loader2, Lock } from "@/components/ikon";
 import { AppTopNav } from "@/components/explore/AppNav";
 import AlurGrup, { JudulLangkah, gulirKe, type Langkah } from "@/components/quest/AlurGrup";
 import BekalQuest from "@/components/quest/BekalQuest";

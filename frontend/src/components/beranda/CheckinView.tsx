@@ -32,8 +32,8 @@ import {
   Loader2,
   Shuffle,
   ThumbsUp,
-  type LucideIcon,
-} from "lucide-react";
+  type IkonKomponen,
+} from "@/components/ikon";
 import { AppTopNav } from "@/components/explore/AppNav";
 import { Kotak } from "@/components/profil/ProfilView";
 import {
@@ -52,7 +52,7 @@ import { tanggalDariWaktu } from "@/lib/tanggal";
 
 type Langkah = "posisi" | "yakin" | "hasil";
 
-const PILIHAN: { kode: Keyakinan; ikon: LucideIcon; judul: string; isi: string }[] = [
+const PILIHAN: { kode: Keyakinan; ikon: IkonKomponen; judul: string; isi: string }[] = [
   {
     kode: "YAKIN",
     ikon: ThumbsUp,

@@ -14,11 +14,11 @@ import {
   Route,
   Sparkles,
   UsersRound,
-  type LucideIcon,
-} from "lucide-react";
+  type IkonKomponen,
+} from "@/components/ikon";
 import type { ToneGrup } from "@/lib/quest";
 
-const IKON: Record<string, LucideIcon> = {
+const IKON: Record<string, IkonKomponen> = {
   ChartNoAxesColumn,
   ChevronsRight,
   Compass,

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Check, Sparkles } from "lucide-react";
+import { Check, Sparkles } from "@/components/ikon";
 import OnboardingIllustration, { type IllustrationKey } from "./OnboardingIllustration";
 
 export type StepMeta = { title: string; description: string };

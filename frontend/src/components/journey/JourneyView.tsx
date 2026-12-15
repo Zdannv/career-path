@@ -33,7 +33,7 @@ import { ingat, ingatan } from "@/lib/cacheLayar";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight, Lock, ScrollText } from "lucide-react";
+import { ArrowRight, Lock, ScrollText } from "@/components/ikon";
 import { AppBottomNav, AppTopNav } from "@/components/explore/AppNav";
 import IsiTahap, { type Kemajuan } from "@/components/journey/IsiTahap";
 import PetaTahap from "@/components/journey/PetaTahap";

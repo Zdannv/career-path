@@ -17,7 +17,7 @@
  */
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/ikon";
 
 type Banner = {
   /** Warna latar kartu; ilustrasi dipudarkan ke warna ini di sisi kiri. */

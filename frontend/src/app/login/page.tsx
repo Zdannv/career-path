@@ -4,7 +4,7 @@ import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Mail, Lock, AlertCircle } from "lucide-react";
+import { Mail, Lock, AlertCircle } from "@/components/ikon";
 import { supabase, setRememberMe } from "@/lib/supabaseClient";
 import { pesanAuth } from "@/lib/pesanAuth";
 import { postLoginDestination } from "@/lib/postAuth";

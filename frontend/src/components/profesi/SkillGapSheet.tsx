@@ -12,7 +12,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { BriefcaseBusiness, Dna, DnaOff, FileClock, Loader2, NotepadText } from "lucide-react";
+import { BriefcaseBusiness, Dna, DnaOff, FileClock, Loader2, NotepadText } from "@/components/ikon";
 import Sheet from "@/components/profesi/Sheet";
 import TabSwitch from "@/components/profesi/TabSwitch";
 import { getSkillGap, type FaseKode, type SkillGap } from "@/lib/careerDetail";

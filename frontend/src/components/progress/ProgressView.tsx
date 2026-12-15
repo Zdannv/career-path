@@ -26,7 +26,8 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Award, ChevronRight, FileText, Info } from "lucide-react";
+import { ArrowRight, ChevronRight, FileText, Info } from "@/components/ikon";
+import Ikon3D from "@/components/Ikon3D";
 import { AppBottomNav, AppTopNav } from "@/components/explore/AppNav";
 import HeroProgress from "@/components/progress/HeroProgress";
 import { ambilProgress, type ProgressState } from "@/lib/progress";
@@ -126,8 +127,8 @@ function DaftarSertifikat({ daftar }: { daftar: SertifikatSaya[] }) {
                   href={sertifikatPath(s.kode)}
                   className="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition-colors hover:bg-slate-50"
                 >
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-violet-100 text-violet-700">
-                    <Award className="size-5" aria-hidden />
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-amber-50 ring-1 ring-amber-100">
+                    <Ikon3D nama="trofi" className="size-8" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[15px] font-semibold leading-snug text-slate-900">

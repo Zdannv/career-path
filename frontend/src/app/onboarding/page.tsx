@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BookMarked, AlertCircle, ArrowRight, ChevronsUpDown, Compass } from "lucide-react";
+import { BookMarked, AlertCircle, ArrowRight, ChevronsUpDown, Compass } from "@/components/ikon";
 import { supabase } from "@/lib/supabaseClient";
 import { HOME_AFTER_ONBOARDING, ROUTES } from "@/lib/routes";
 import { sudahOnboarding } from "@/lib/postAuth";

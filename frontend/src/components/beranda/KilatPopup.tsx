@@ -15,7 +15,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/ikon";
 import Sheet from "@/components/profesi/Sheet";
 import KartuKilat from "@/components/quest/KartuKilat";
 import { ambilBekal, type Bekal } from "@/lib/questBekal";

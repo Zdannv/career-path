@@ -36,8 +36,8 @@ import {
   ScrollText,
   Send,
   X,
-  type LucideIcon,
-} from "lucide-react";
+  type IkonKomponen,
+} from "@/components/ikon";
 import {
   APP_SHELL_ROUTES,
   CHROMELESS_ROUTES,
@@ -47,7 +47,7 @@ import {
 } from "@/lib/routes";
 
 /** Isi grup "Platform" di menu ponsel. Dashboard adalah Beranda. */
-const MENU_PLATFORM: { label: string; href: string; icon: LucideIcon }[] = [
+const MENU_PLATFORM: { label: string; href: string; icon: IkonKomponen }[] = [
   { label: "Dashboard", href: HOME_AFTER_ONBOARDING, icon: LayoutDashboard },
   { label: "Journey", href: ROUTES.journey, icon: Map },
   { label: "Quest", href: ROUTES.quest, icon: ScrollText },
@@ -55,7 +55,7 @@ const MENU_PLATFORM: { label: string; href: string; icon: LucideIcon }[] = [
 ];
 
 /** Bantuan terbuka untuk semua orang, termasuk yang belum (atau tidak bisa) masuk. */
-const MENU_BANTUAN: { label: string; href: string; icon: LucideIcon }[] = [
+const MENU_BANTUAN: { label: string; href: string; icon: IkonKomponen }[] = [
   { label: "Support", href: ROUTES.bantuan, icon: LifeBuoy },
   { label: "Feedback", href: ROUTES.feedback, icon: Send },
 ];
