@@ -8,7 +8,9 @@
  * supaya kedua bentuk tidak pelan-pelan berbeda isi.
  *
  * Beranda ditambahkan paling depan setelah usability test November 2026
- * (lihat HOME_AFTER_ONBOARDING). Enam tujuan masih muat di bar bawah ponsel
+ * (lihat HOME_AFTER_ONBOARDING). Desember 2026 labelnya jadi "Home", seragam
+ * dengan tujuan lain yang berbahasa Inggris; alamatnya tetap /beranda supaya
+ * tautan di email dan riwayat peramban tidak patah. Enam tujuan masih muat di bar bawah ponsel
  * 360 px -- 60 px per tujuan, label terpanjang "Progress" -- tetapi itu
  * batasnya: tujuan ketujuh harus menggantikan, bukan menambah.
  */
@@ -20,7 +22,7 @@ import NavikaMark from "@/components/explore/NavikaMark";
 import { ROUTES } from "@/lib/routes";
 
 export const TUJUAN = [
-  { href: ROUTES.beranda, label: "Beranda", icon: House },
+  { href: ROUTES.beranda, label: "Home", icon: House },
   { href: ROUTES.explore, label: "Explore", icon: Compass },
   { href: ROUTES.roadmap, label: "Roadmap", icon: Map },
   { href: ROUTES.journey, label: "Journey", icon: Route },

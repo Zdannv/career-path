@@ -50,6 +50,20 @@ export function tanggalPendek(iso: string | null | undefined): string {
   return b ? `${b.d} ${BULAN_PENDEK[b.m - 1]} ${b.y}` : "";
 }
 
+/** "2027-02-14" -> { tanggal: 14, bulan: "Feb" }, untuk lencana tanggal. */
+export function tanggalLencana(iso: string | null | undefined): { tanggal: number; bulan: string } | null {
+  const b = urai(iso);
+  return b ? { tanggal: b.d, bulan: BULAN_PENDEK[b.m - 1] } : null;
+}
+
+const NAMA_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
+/** Hari ini menurut WIB: "Senin, 15 Desember". */
+export function hariIniPanjang(kini: Date = new Date()): string {
+  const wib = new Date(kini.getTime() + 7 * 3_600_000);
+  return `${NAMA_HARI[wib.getUTCDay()]}, ${wib.getUTCDate()} ${BULAN[wib.getUTCMonth()]}`;
+}
+
 /** "Februari 2027" */
 export function bulanTahun(iso: string | null | undefined): string {
   const b = urai(iso);

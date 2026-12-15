@@ -36,13 +36,30 @@ const TONE: Record<ToneGrup, string> = {
   violet: "bg-violet-100 text-violet-600",
 };
 
-export default function IkonGrup({ ikon, tone }: { ikon: string; tone: ToneGrup }) {
+/** Ikon grupnya saja, tanpa ubin (untuk di atas latar berwarna). */
+export function IkonPolos({ ikon, className }: { ikon: string; className?: string }) {
+  const Komponen = IKON[ikon] ?? Sparkles;
+  return <Komponen className={className} aria-hidden />;
+}
+
+export default function IkonGrup({
+  ikon,
+  tone,
+  kecil = false,
+}: {
+  ikon: string;
+  tone: ToneGrup;
+  /** Ubin 40 px untuk baris ringkas (Home); bawaannya 60 px. */
+  kecil?: boolean;
+}) {
   const Komponen = IKON[ikon] ?? Sparkles;
   return (
     <span
-      className={`grid size-[60px] shrink-0 place-items-center rounded-2xl ${TONE[tone] ?? TONE.violet}`}
+      className={`grid shrink-0 place-items-center ${
+        kecil ? "size-10 rounded-xl" : "size-[60px] rounded-2xl"
+      } ${TONE[tone] ?? TONE.violet}`}
     >
-      <Komponen className="size-6" aria-hidden />
+      <Komponen className={kecil ? "size-5" : "size-6"} aria-hidden />
     </span>
   );
 }

@@ -277,7 +277,7 @@ export default function CheckinView() {
             )}
 
             <Link href={ROUTES.beranda} className={`mt-7 ${tombolUtama}`}>
-              Kembali ke Beranda
+              Kembali ke Home
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           </section>

@@ -1,7 +1,9 @@
 "use client";
 
 /**
- * Kartu "Bekal dari Navika" di atas daftar quest (0057).
+ * Kartu "Apa yang Kamu dapatkan" di atas daftar quest (0057). Sampai
+ * Desember 2026 judulnya "Bekal dari Navika"; nama komponen dan tabelnya
+ * tetap memakai "bekal".
  *
  * Sebelum ini tiap quest hanya satu pertanyaan dan tiga tombol pencarian ke
  * luar aplikasi. Bekal memberi sesuatu untuk dibaca dan dicoba di tempat:
@@ -93,12 +95,12 @@ export default function BekalQuest({
       <div id="kilat" className="scroll-mt-28">
       {langkah && <JudulLangkah teks={langkah} />}
       <section
-        aria-label="Bekal dari Navika"
+        aria-label="Apa yang Kamu dapatkan"
         className={`rounded-[20px] border border-violet-100 bg-white px-4 py-4 ${langkah ? "" : "mt-4"}`}
       >
         <p className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-900">
           <Sparkles className="size-3.5 text-violet-600" aria-hidden />
-          Bekal belum bisa disiapkan
+          Materinya belum bisa disiapkan
         </p>
         <p className="mt-1 text-[13px] leading-snug text-slate-600">
           Navika sedang sibuk. Kamu tetap bisa mengerjakan quest di bawah, atau coba lagi
@@ -126,12 +128,12 @@ export default function BekalQuest({
       {langkah && <JudulLangkah teks={langkah} />}
       <section
         aria-busy
-        aria-label="Bekal dari Navika"
+        aria-label="Apa yang Kamu dapatkan"
         className={`rounded-[20px] border border-violet-100 bg-white px-4 py-4 ${langkah ? "" : "mt-4"}`}
       >
         <p className="flex items-center gap-1.5 text-[13px] font-semibold text-violet-600">
           <Sparkles className="size-3.5" aria-hidden />
-          Navika sedang menyiapkan bekal untukmu…
+          Navika sedang menyiapkan materinya untukmu…
         </p>
         <div className="mt-3 space-y-2">
           <div className="h-3 w-full animate-pulse rounded-full bg-slate-100" />
@@ -148,7 +150,7 @@ export default function BekalQuest({
     <div id="kilat" className="scroll-mt-28">
     {langkah && <JudulLangkah teks={langkah} />}
     <section
-      aria-label="Bekal dari Navika"
+      aria-label="Apa yang Kamu dapatkan"
       className={`overflow-hidden rounded-[20px] border border-violet-100 bg-white ${langkah ? "" : "mt-4"}`}
     >
       <button
@@ -161,7 +163,7 @@ export default function BekalQuest({
           <Sparkles className="size-4" aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-bold text-slate-900">Bekal dari Navika</span>
+          <span className="block text-[15px] font-bold text-slate-900">Apa yang Kamu dapatkan</span>
           <span className="block text-[12px] text-slate-500">
             Baca 2 menit sebelum mengerjakan quest
           </span>

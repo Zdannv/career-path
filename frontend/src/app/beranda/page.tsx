@@ -3,7 +3,7 @@ import BerandaView from "@/components/beranda/BerandaView";
 
 export default function Page() {
   return (
-    <RequireAuth pesan="Menyiapkan Beranda…">
+    <RequireAuth pesan="Menyiapkan Home…">
       <BerandaView />
     </RequireAuth>
   );

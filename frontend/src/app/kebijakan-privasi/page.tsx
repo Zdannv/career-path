@@ -142,7 +142,7 @@ const BAGIAN: BagianLegal[] = [
           Kamu bisa mematikannya lagi kapan saja.
         </li>
         <li>
-          Menyusun bekal belajar di tiap quest dan memberi tanggapan atas jawaban quest-mu.
+          Menyusun materi singkat (&ldquo;Apa yang Kamu dapatkan&rdquo;) di tiap quest dan memberi tanggapan atas jawaban quest-mu.
           Keduanya ditulis oleh model bahasa (AI), bukan oleh orang. Isinya bisa keliru, jadi
           anggap sebagai masukan dan bukan penilaian resmi atas kemampuanmu.
         </li>
@@ -187,7 +187,7 @@ const BAGIAN: BagianLegal[] = [
             berikutnya, dan judul tenggatmu), dan hanya kalau Kamu menyalakan ringkasan mingguan.
           </li>
           <li>
-            <strong>Groq:</strong> menjalankan model bahasa untuk bekal quest dan tanggapan
+            <strong>Groq:</strong> menjalankan model bahasa untuk materi singkat quest dan tanggapan
             Mentor. Supaya bahasanya pas, keduanya menerima tingkat pendidikanmu (SMP, SMA, SMK,
             kuliah, atau sudah lulus), tanpa kelas, semester, jurusan, atau nama sekolah dan
             kampus. Untuk tanggapan Mentor, yang diteruskan juga nama profesi yang Kamu tuju,

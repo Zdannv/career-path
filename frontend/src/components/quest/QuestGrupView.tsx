@@ -93,7 +93,7 @@ function susunAlur(grup: QuestGrup, t: Tambahan | null, p: Praktikum): Langkah[]
   const st = p.kiriman?.status ?? null;
   const boleh = bisaKirim(p);
   return [
-    { id: "kilat", judul: "Pelajari", ket: "Bekal 2 menit", keadaan: mulai ? "selesai" : "aktif" },
+    { id: "kilat", judul: "Pelajari", ket: "Bacaan 2 menit", keadaan: mulai ? "selesai" : "aktif" },
     {
       id: "quest",
       judul: "Kerjakan quest",
