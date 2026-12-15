@@ -12,7 +12,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Dna, FolderCog, GraduationCap, Briefcase, Loader2 } from "lucide-react";
+import { BriefcaseBusiness, Dna, DnaOff, FileClock, Loader2, NotepadText } from "lucide-react";
 import Sheet from "@/components/profesi/Sheet";
 import TabSwitch from "@/components/profesi/TabSwitch";
 import { getSkillGap, type FaseKode, type SkillGap } from "@/lib/careerDetail";
@@ -25,10 +25,10 @@ const TABS = [
   { kode: "tools" as const, label: "Tools" },
 ];
 
-const IKON_FASE: Record<FaseKode, typeof FolderCog> = {
-  MANDIRI: FolderCog,
-  MAGANG: GraduationCap,
-  KERJA: Briefcase,
+const IKON_FASE: Record<FaseKode, typeof NotepadText> = {
+  MANDIRI: NotepadText,
+  MAGANG: FileClock,
+  KERJA: BriefcaseBusiness,
 };
 
 const JUDUL_LAYER: Record<string, string> = {
@@ -36,28 +36,56 @@ const JUDUL_LAYER: Record<string, string> = {
   SKILL: "Atribut Keahlian",
 };
 
-function SpandukNavika({ teks }: { teks: string }) {
+/**
+ * Maskot Navika dengan satu kalimat ajakan. `lepas` untuk spanduk yang berdiri
+ * sendiri (tab Hard Skill): bersudut bulat dan berbayang. Tanpa itu spanduk
+ * menempel selebar kartu yang memuatnya (tab Soft Skill dan Tools).
+ */
+function SpandukNavika({ teks, lepas = false }: { teks: string; lepas?: boolean }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-indigo-50 px-3 py-3">
+    <div
+      className={`flex items-center gap-3.5 bg-indigo-50 px-4 py-3.5 ${
+        lepas ? "rounded-2xl shadow-[0_6px_20px_rgba(15,23,42,0.06)]" : ""
+      }`}
+    >
       <Image
-        src="/profesi/navika-bot.png"
+        src="/profesi/navika-pemandu.webp"
         alt=""
-        width={80}
-        height={80}
-        className="size-14 shrink-0"
+        width={240}
+        height={240}
+        className="size-[76px] shrink-0 rounded-full bg-white ring-4 ring-white"
       />
-      <p className="text-[13px] leading-relaxed text-violet-800">{teks}</p>
+      <p className="text-[13.5px] leading-relaxed text-violet-950">{teks}</p>
     </div>
   );
 }
 
-function ChipGrup({
-  isi,
-  nada,
+/** Kepala kartu: ikon dalam bulatan, judul, dan penjelas opsional. */
+function KepalaKartu({
+  Ikon,
+  judul,
+  penjelas,
 }: {
-  isi: Partial<Record<string, string[]>>;
-  nada: "aktivitas" | "keahlian";
+  Ikon: typeof Dna;
+  judul: string;
+  penjelas?: string;
 }) {
+  return (
+    <div className="flex items-start gap-3 bg-slate-100 px-4 py-3.5">
+      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-violet-50 text-blue-600">
+        <Ikon className="size-[18px]" aria-hidden />
+      </span>
+      <div className="min-w-0 pt-1">
+        <p className="text-[13.5px] font-medium leading-snug text-slate-900">{judul}</p>
+        {penjelas && (
+          <p className="mt-1 text-[12px] leading-relaxed text-slate-500">{penjelas}</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ChipGrup({ isi }: { isi: Partial<Record<string, string[]>> }) {
   const urut = ["ACTIVITY", "SKILL"].filter((l) => (isi[l]?.length ?? 0) > 0);
   if (urut.length === 0) {
     return (
@@ -70,16 +98,14 @@ function ChipGrup({
     <>
       {urut.map((layer) => (
         <div key={layer} className="border-t border-slate-200 px-4 py-3.5 first:border-t-0">
-          <p className="text-[13.5px] font-semibold text-slate-900">{JUDUL_LAYER[layer]}</p>
-          <ul className="mt-2 flex flex-wrap gap-1.5">
+          <p className="text-[14.5px] font-medium text-slate-900">{JUDUL_LAYER[layer]}</p>
+          <ul className="mt-2.5 flex flex-wrap gap-1.5">
             {isi[layer]!.map((n) => (
               <li
                 key={n}
-                className={`rounded-md px-2.5 py-1.5 text-[12px] font-medium ${
-                  layer === "ACTIVITY"
-                    ? "bg-indigo-100 text-indigo-800"
-                    : "bg-cyan-100 text-cyan-800"
-                } ${nada === "aktivitas" ? "" : ""}`}
+                className={`rounded-full px-2.5 py-1 text-[12px] text-slate-900 ${
+                  layer === "ACTIVITY" ? "bg-indigo-200" : "bg-cyan-200"
+                }`}
               >
                 {n}
               </li>
@@ -152,16 +178,19 @@ export default function SkillGapSheet({
             <p className="mt-1.5 text-[13px] leading-relaxed text-slate-500">
               Kemampuan teknis dan kompetensi dalam menyelesaikan tugas operasional profesi ini.
             </p>
-            <div className="mt-4">
-              <SpandukNavika teks="Navika akan memandu Kamu dalam membangun pondasi hard skill yang dibutuhkan profesi ini." />
+            <div className="mt-5">
+              <SpandukNavika
+                lepas
+                teks="Navika akan memandu Kamu dalam membangun pondasi hard skill yang dibutuhkan profesi ini."
+              />
             </div>
-            <ul className="mt-4">
+            <ul className="mt-5">
               {data.hard_skill.map((s, i) => (
-                <li key={i} className="border-b border-slate-200 py-3.5 last:border-b-0">
-                  <p className="text-[14px] font-semibold leading-snug text-slate-900">{s.nama}</p>
-                  <p className="mt-1 text-[12.5px] leading-relaxed text-slate-400">
-                    {s.deskripsi}
-                  </p>
+                <li
+                  key={i}
+                  className="border-b border-slate-200 py-3.5 text-[14px] leading-snug text-slate-900"
+                >
+                  {s.nama}
                 </li>
               ))}
             </ul>
@@ -177,27 +206,25 @@ export default function SkillGapSheet({
               Ketahui atribut soft skills yang perlu ditingkatkan agar sesuai dengan profesi ini.
             </p>
 
-            <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200">
-              <div className="flex items-start gap-2.5 bg-slate-50 px-4 py-3.5">
-                <Dna className="mt-0.5 size-5 shrink-0 text-violet-600" aria-hidden />
-                <p className="text-[13.5px] font-semibold leading-snug text-slate-900">
-                  Soft Skill Kamu yang Sudah sesuai dengan Soft Skill Profesi
-                </p>
+            <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200">
+              <KepalaKartu
+                Ikon={Dna}
+                judul="Soft Skill Kamu yang Sudah sesuai dengan Soft Skill Profesi"
+              />
+              <div className="border-t border-slate-200">
+                <ChipGrup isi={data.soft_sesuai} />
               </div>
-              <ChipGrup isi={data.soft_sesuai} nada="aktivitas" />
             </div>
 
             <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200">
-              <div className="flex items-start gap-2.5 bg-slate-50 px-4 py-3.5">
-                <Dna className="mt-0.5 size-5 shrink-0 text-slate-400" aria-hidden />
-                <p className="text-[13.5px] font-semibold leading-snug text-slate-900">
-                  Soft Skill yang Perlu dikembangkan, agar Selaras dengan Profesi
-                </p>
+              <KepalaKartu
+                Ikon={DnaOff}
+                judul="Soft Skill yang Perlu dikembangkan, agar Selaras dengan Profesi"
+              />
+              <SpandukNavika teks="Navika akan membantu Kamu mengembangkan soft skill yang masih belum terpenuhi." />
+              <div className="border-t border-slate-200">
+                <ChipGrup isi={data.soft_kembangkan} />
               </div>
-              <div className="border-t border-slate-200 px-3 py-3">
-                <SpandukNavika teks="Navika akan membantu Kamu mengembangkan soft skill yang masih belum terpenuhi." />
-              </div>
-              <ChipGrup isi={data.soft_kembangkan} nada="keahlian" />
             </div>
 
             {!data.has_dna && (
@@ -218,32 +245,28 @@ export default function SkillGapSheet({
               Aplikasi yang nantinya digunakan di setiap rutinitas kerja profesi ini
             </p>
 
-            <div className="mt-4 flex flex-col gap-4">
+            <div className="mt-5 flex flex-col gap-4">
               {data.tools.map((f) => {
-                const Ikon = IKON_FASE[f.fase] ?? FolderCog;
+                const Ikon = IKON_FASE[f.fase] ?? NotepadText;
                 return (
                   <div key={f.fase} className="overflow-hidden rounded-2xl border border-slate-200">
-                    <div className="flex items-start gap-2.5 bg-slate-50 px-4 py-3.5">
-                      <Ikon className="mt-0.5 size-5 shrink-0 text-violet-600" aria-hidden />
+                    <div className="flex items-start gap-3 bg-slate-100 px-4 py-3.5">
+                      <Ikon className="mt-0.5 size-5 shrink-0 text-blue-600" aria-hidden />
                       <div>
-                        <p className="text-[13.5px] font-bold text-slate-900">{f.fase_nama}</p>
-                        <p className="mt-0.5 text-[12px] leading-relaxed text-slate-500">
+                        <p className="text-[13.5px] font-semibold text-slate-900">{f.fase_nama}</p>
+                        <p className="mt-1 text-[12px] leading-relaxed text-slate-500">
                           {f.fase_subtitle}
                         </p>
                       </div>
                     </div>
                     {f.fase === "MANDIRI" && (
-                      <div className="border-t border-slate-200 px-3 py-3">
-                        <SpandukNavika teks="Navika akan membantumu memberikan panduan belajar melalui quest mingguan." />
-                      </div>
+                      <SpandukNavika teks="Navika akan membantumu memberikan panduan belajar melalui quest mingguan." />
                     )}
                     <ul>
                       {f.isi.map((t, i) => (
                         <li key={i} className="border-t border-slate-200 px-4 py-3">
-                          <p className="text-[13.5px] font-semibold leading-snug text-slate-900">
-                            {t.nama}
-                          </p>
-                          <p className="mt-1 text-[12.5px] leading-relaxed text-slate-400">
+                          <p className="text-[13.5px] leading-snug text-slate-900">{t.nama}</p>
+                          <p className="mt-0.5 text-[12px] leading-relaxed text-slate-500">
                             {t.deskripsi}
                             {/* Nama kategori sudah menyebut contoh produknya di dalam
                                 kurung untuk aplikasi yang umum dikenal; menambah
@@ -260,9 +283,9 @@ export default function SkillGapSheet({
               })}
             </div>
 
-            <div className="mt-4 rounded-r-lg border-l-4 border-violet-600 bg-violet-50 px-4 py-3">
-              <p className="text-[13px] font-bold text-slate-900">Catatan:</p>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-slate-700">
+            <div className="mt-5 rounded-r-xl border-l-[10px] border-blue-600 bg-violet-100/70 px-4 py-3">
+              <p className="text-[13.5px] font-semibold text-slate-900">Catatan:</p>
+              <p className="mt-0.5 text-[13px] leading-relaxed text-slate-800">
                 Penggunaan tools atau aplikasi dapat berbeda tergantung SOP dan kebijakan internal
                 yang berlaku.
               </p>

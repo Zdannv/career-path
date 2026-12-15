@@ -1,8 +1,8 @@
 /**
- * Pil status yang dipakai tabel jalur pendidikan dan tabel skill/tools.
+ * Pil status yang dipakai tabel skill/tools di Journey.
  *
  * Tiga warna, tiga arti: hijau sudah lewat, ungu sedang dijalani, abu belum
- * disentuh. Ditulis sekali supaya kedua tabel tidak berbeda tinggi dan radius.
+ * disentuh. Ditulis sekali supaya semua tabelnya sama tinggi dan radius.
  */
 
 import { LABEL_STATUS, type StatusItem } from "@/lib/roadmapJourney";

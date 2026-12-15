@@ -25,7 +25,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, FileText, Loader2, Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight, FileBadge, Loader2, Lock, ScrollText } from "lucide-react";
 import DetailHeader from "@/components/profesi/DetailHeader";
 import MatchBlock from "@/components/profesi/MatchBlock";
 import StickyCta from "@/components/profesi/StickyCta";
@@ -331,7 +331,7 @@ export default function ProfesiDetail({
                 <Blok judul="Hard Skill" keterangan="(Ketrampilan teknis)">
                   <ul>
                     {(semuaHard ? hard : hard.slice(0, TAMPIL_AWAL)).map((s) => (
-                      <BarisIsi key={s.kode} utama={s.nama} penjelas={s.deskripsi} />
+                      <BarisIsi key={s.kode} utama={s.nama} tebal={false} />
                     ))}
                   </ul>
                   {!semuaHard && (
@@ -346,7 +346,7 @@ export default function ProfesiDetail({
                 <Blok judul="Tools" keterangan="(Penggunaan aplikasi)">
                   <ul>
                     {(semuaTool ? tools : tools.slice(0, TAMPIL_AWAL)).map((t) => (
-                      <BarisIsi key={t.kode} utama={t.nama} />
+                      <BarisIsi key={t.kode} utama={t.nama} tebal={false} />
                     ))}
                   </ul>
                   {!semuaTool ? (
@@ -381,17 +381,17 @@ export default function ProfesiDetail({
                     {(semuaLisensi ? lisensi : lisensi.slice(0, TAMPIL_AWAL)).map((l) => (
                       <li
                         key={l.kode}
-                        className="flex items-start gap-3 rounded-2xl border border-slate-200 px-3.5 py-3"
+                        className="flex items-start gap-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-3.5"
                       >
-                        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-violet-50 text-violet-600">
+                        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-violet-100/70 text-blue-600">
                           {l.sifat === "WAJIB" ? (
-                            <FileText className="size-5" aria-hidden />
+                            <ScrollText className="size-5" aria-hidden />
                           ) : (
-                            <ShieldCheck className="size-5" aria-hidden />
+                            <FileBadge className="size-5" aria-hidden />
                           )}
                         </span>
-                        <div className="min-w-0">
-                          <p className="text-[13.5px] font-semibold leading-snug text-slate-900">
+                        <div className="min-w-0 pt-0.5">
+                          <p className="text-[13.5px] font-medium leading-snug text-slate-900">
                             {l.nama}
                           </p>
                           <p className="mt-0.5 text-[12.5px] leading-snug text-slate-400">
@@ -406,6 +406,7 @@ export default function ProfesiDetail({
                       label="Lihat Semua"
                       sisa={lisensi.length - TAMPIL_AWAL}
                       onClick={() => setSemuaLisensi(true)}
+                      polos
                     />
                   )}
                 </Blok>
