@@ -22,6 +22,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
+import { ingat, ingatan } from "@/lib/cacheLayar";
 import Link from "next/link";
 import { CalendarClock, ChevronRight, Printer } from "lucide-react";
 import { AppBottomNav, AppTopNav } from "@/components/explore/AppNav";
@@ -116,15 +117,22 @@ function TenggatDekat({ daftar }: { daftar: Peluang[] }) {
 }
 
 export default function RoadmapView() {
-  const [state, setState] = useState<RoadmapState | null>(null);
+  // Kunjungan ulang langsung tampil dari ingatan, lalu diperbarui (lib/cacheLayar.ts).
+  const [state, setState] = useState<RoadmapState | null>(
+    () => ingatan<RoadmapState | null>("roadmapState") ?? null,
+  );
   const [jalur, setJalur] = useState<Jalur[] | null>(null);
   // Pelengkap (0062 dan sebelumnya): null atau kosong berarti tidak ditampilkan.
-  const [waktu, setWaktu] = useState<RoadmapWaktu | null>(null);
-  const [beranda, setBeranda] = useState<QuestBeranda | null>(null);
-  const [peluang, setPeluang] = useState<Peluang[]>([]);
-  const [lisensi, setLisensi] = useState<Lisensi[]>([]);
+  const [waktu, setWaktu] = useState<RoadmapWaktu | null>(
+    () => ingatan<RoadmapWaktu | null>("roadmapWaktu") ?? null,
+  );
+  const [beranda, setBeranda] = useState<QuestBeranda | null>(
+    () => ingatan<QuestBeranda>("questBeranda") ?? null,
+  );
+  const [peluang, setPeluang] = useState<Peluang[]>(() => ingatan<Peluang[]>("peluang") ?? []);
+  const [lisensi, setLisensi] = useState<Lisensi[]>(() => ingatan<Lisensi[]>("lisensi") ?? []);
   const [tab, setTab] = useState<TabKode>("persiapan");
-  const [muat, setMuat] = useState(true);
+  const [muat, setMuat] = useState(() => ingatan("roadmapState") === undefined);
   const [sibuk, setSibuk] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
 
@@ -132,7 +140,7 @@ export default function RoadmapView() {
     let batal = false;
     (async () => {
       try {
-        const s = await ambilRoadmapState();
+        const s = await ingat("roadmapState", ambilRoadmapState());
         if (!batal) setState(s);
       } catch {
         if (!batal) setGalat("Gagal memuat roadmap. Coba muat ulang halaman.");
@@ -141,20 +149,20 @@ export default function RoadmapView() {
       }
     })();
     // Pelengkap dimuat terpisah supaya tidak menahan layar utamanya.
-    void ambilRoadmapWaktu().then((w) => {
+    void ingat("roadmapWaktu", ambilRoadmapWaktu()).then((w) => {
       if (!batal) setWaktu(w);
     });
-    ambilBeranda()
+    ingat("questBeranda", ambilBeranda())
       .then((b) => {
         if (!batal) setBeranda(b);
       })
       .catch(() => {});
-    ambilPeluang()
+    ingat("peluang", ambilPeluang())
       .then((p) => {
         if (!batal) setPeluang(p);
       })
       .catch(() => {});
-    ambilLisensi()
+    ingat("lisensi", ambilLisensi())
       .then((l) => {
         if (!batal) setLisensi(l);
       })

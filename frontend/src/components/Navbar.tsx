@@ -22,6 +22,8 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabaseClient";
+import { lupakanSemua } from "@/lib/cacheLayar";
+import { lupakanOnboarding } from "@/components/RequireAuth";
 import { ambilProfil } from "@/lib/profil";
 import {
   ChevronRight,
@@ -177,6 +179,8 @@ export default function Navbar() {
 
   const keluar = async () => {
     await supabase.auth.signOut();
+    lupakanSemua();
+    lupakanOnboarding();
     setUser(null);
     setProfil(null);
     router.push(ROUTES.landing);

@@ -65,6 +65,8 @@ import {
 import { ambilEmailMingguan, aturEmailMingguan, type EmailMingguan } from "@/lib/emailMingguan";
 import { ROUTES } from "@/lib/routes";
 import { supabase } from "@/lib/supabaseClient";
+import { lupakanSemua } from "@/lib/cacheLayar";
+import { lupakanOnboarding } from "@/components/RequireAuth";
 
 type Tab = "profil" | "pendidikan" | "notifikasi";
 
@@ -472,6 +474,8 @@ export default function ProfilView() {
               type="button"
               onClick={async () => {
                 await supabase.auth.signOut();
+                lupakanSemua();
+                lupakanOnboarding();
                 router.push(ROUTES.landing);
               }}
               className="flex w-full items-center justify-center gap-2 rounded-full border border-red-200 py-3 text-[14.5px] font-semibold text-red-600 transition-colors hover:bg-red-50"

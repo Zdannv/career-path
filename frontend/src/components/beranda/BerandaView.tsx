@@ -37,6 +37,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
+import { ingat, ingatan } from "@/lib/cacheLayar";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -495,44 +496,53 @@ function KartuEmail({ awal }: { awal: EmailMingguan }) {
 // ── layar ───────────────────────────────────────────────────────────────────
 
 export default function BerandaView() {
-  const [data, setData] = useState<Data | null>(null);
-  const [muat, setMuat] = useState(true);
+  // Kunjungan ulang di tab yang sama langsung tampil dari ingatan; datanya
+  // tetap dimuat ulang di belakang (lib/cacheLayar.ts).
+  const [data, setData] = useState<Data | null>(() => ingatan<Data>("beranda") ?? null);
+  const [muat, setMuat] = useState(() => ingatan<Data>("beranda") === undefined);
 
   const ambil = useCallback(async (): Promise<Data | null> => {
-    const state = await getExploreState();
+    // Semua dikirim sekaligus. Dulu explore_state() ditunggu dulu (rata-rata
+    // 170 ms di database, ditambah satu putaran jaringan) hanya untuk tahu
+    // apakah sudah ada profesi; padahal semua fungsi di bawah hanya membaca
+    // (stable) dan aman dipanggil tanpa profesi. Hasilnya dibuang kalau
+    // ternyata belum ada profesi.
+    const tanpaGagal = <T,>(p: Promise<T>) => p.catch(() => null);
+    const [state, quests, roadmap, waktu, pekan, peluang, checkin, portofolio, email, kilat, streak] =
+      await Promise.all([
+        getExploreState(),
+        getWeeklyQuests(3),
+        tanpaGagal(ambilRoadmapState()),
+        tanpaGagal(ambilRoadmapWaktu()),
+        ambilPekan(),
+        tanpaGagal(ambilPeluang()),
+        tanpaGagal(ambilCheckin()),
+        ambilPortofolioRingkas(),
+        ambilEmailMingguan(),
+        tanpaGagal(ambilKilatHarian()),
+        tanpaGagal(ambilStreak()),
+      ]);
     if (!state) return null;
-
-    const [quests, roadmap, waktu, pekan, peluang, checkin, portofolio, email, kilat, streak] = await Promise.all([
-      state.has_career ? getWeeklyQuests(3) : Promise.resolve([]),
-      state.has_career ? ambilRoadmapState().catch(() => null) : Promise.resolve(null),
-      state.has_career ? ambilRoadmapWaktu() : Promise.resolve(null),
-      ambilPekan(),
-      ambilPeluang().catch(() => null),
-      ambilCheckin().catch(() => null),
-      state.has_career ? ambilPortofolioRingkas() : Promise.resolve(null),
-      ambilEmailMingguan(),
-      state.has_career ? ambilKilatHarian() : Promise.resolve(null),
-      state.has_career ? ambilStreak().catch(() => null) : Promise.resolve(null),
-    ]);
+    const ada = state.has_career;
 
     return {
       state,
-      quests,
-      level: levelDariState(roadmap),
-      waktu,
+      quests: ada ? quests : [],
+      level: levelDariState(ada ? roadmap : null),
+      waktu: ada ? waktu : null,
       pekan,
       peluang,
       checkin,
-      portofolio,
+      portofolio: ada ? portofolio : null,
       email,
-      kilat,
-      streak,
+      kilat: ada ? kilat : null,
+      streak: ada ? streak : null,
     };
   }, []);
 
   useEffect(() => {
     let batal = false;
-    ambil()
+    ingat("beranda", ambil())
       .then((d) => {
         if (!batal) setData(d);
       })
@@ -549,7 +559,7 @@ export default function BerandaView() {
 
   function cobaLagi() {
     setMuat(true);
-    ambil()
+    ingat("beranda", ambil())
       .then(setData)
       .catch(() => setData(null))
       .finally(() => setMuat(false));

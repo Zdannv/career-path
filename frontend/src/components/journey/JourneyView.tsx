@@ -29,6 +29,7 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
+import { ingat, ingatan } from "@/lib/cacheLayar";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -109,15 +110,27 @@ function KartuLangkah({ t }: { t: TujuanQuest }) {
   );
 }
 
+/** Kunci ingatan isi tahap; tanpa pilihan, server memilih tahap yang berjalan. */
+function kunciTahap(pilih: string | undefined): string {
+  return `journeyStage:${pilih ?? "_"}`;
+}
+
 export default function JourneyView() {
   const params = useSearchParams();
   const diminta = params.get("tahap") ?? undefined;
 
-  const [state, setState] = useState<RoadmapState | null>(null);
-  const [beranda, setBeranda] = useState<QuestBeranda | null>(null);
-  const [tahap, setTahap] = useState<JourneyStage | null>(null);
+  // Kunjungan ulang langsung tampil dari ingatan, lalu diperbarui (lib/cacheLayar.ts).
+  const [state, setState] = useState<RoadmapState | null>(
+    () => ingatan<RoadmapState | null>("roadmapState") ?? null,
+  );
+  const [beranda, setBeranda] = useState<QuestBeranda | null>(
+    () => ingatan<QuestBeranda>("questBeranda") ?? null,
+  );
+  const [tahap, setTahap] = useState<JourneyStage | null>(
+    () => ingatan<JourneyStage | null>(kunciTahap(diminta)) ?? null,
+  );
   const [pilih, setPilih] = useState<string | undefined>(diminta);
-  const [muat, setMuat] = useState(true);
+  const [muat, setMuat] = useState(() => ingatan(kunciTahap(diminta)) === undefined);
   const [galat, setGalat] = useState<string | null>(null);
 
   // Query `?tahap=` berubah (tautan dari Roadmap, tombol kembali): ikuti saat
@@ -132,7 +145,7 @@ export default function JourneyView() {
   // menghalangi Journey: tombolnya jatuh ke layar Quest.
   useEffect(() => {
     let batal = false;
-    ambilBeranda()
+    ingat("questBeranda", ambilBeranda())
       .then((b) => {
         if (!batal) setBeranda(b);
       })
@@ -146,11 +159,20 @@ export default function JourneyView() {
     let batal = false;
     (async () => {
       try {
-        const s = await ambilRoadmapState();
+        // Profesi dari kunjungan sebelumnya sudah diketahui: isi tahap dimuat
+        // bersamaan dengan state, bukan menunggunya.
+        const idLama = ingatan<RoadmapState | null>("roadmapState")?.career_id;
+        const tahapAwal = idLama
+          ? ingat(kunciTahap(pilih), ambilJourneyStage(idLama, pilih))
+          : null;
+        const s = await ingat("roadmapState", ambilRoadmapState());
         if (batal) return;
         setState(s);
         if (s?.career_id) {
-          const t = await ambilJourneyStage(s.career_id, pilih);
+          const t =
+            tahapAwal && s.career_id === idLama
+              ? await tahapAwal
+              : await ingat(kunciTahap(pilih), ambilJourneyStage(s.career_id, pilih));
           if (!batal) setTahap(t);
         }
       } catch {

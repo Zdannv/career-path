@@ -13,6 +13,7 @@
  */
 
 import { useEffect, useState } from "react";
+import { ingat, ingatan } from "@/lib/cacheLayar";
 import { Loader2 } from "lucide-react";
 import {
   countDisimpan,
@@ -76,12 +77,14 @@ async function ambilExplore(): Promise<ExploreData | null> {
 }
 
 function ExploreIsi() {
-  const [memuat, setMemuat] = useState(true);
-  const [data, setData] = useState<ExploreData | null>(null);
+  // Kunjungan ulang langsung tampil dari ingatan, lalu diperbarui (lib/cacheLayar.ts).
+  // Fungsi explore_* termasuk yang paling berat di database (rata-rata 170-350 ms).
+  const [memuat, setMemuat] = useState(() => ingatan("explore") === undefined);
+  const [data, setData] = useState<ExploreData | null>(() => ingatan<ExploreData>("explore") ?? null);
 
   useEffect(() => {
     let batal = false;
-    ambilExplore()
+    ingat("explore", ambilExplore())
       .catch(() => null)
       .then((d) => {
         if (batal) return;
@@ -95,7 +98,7 @@ function ExploreIsi() {
 
   function cobaLagi() {
     setMemuat(true);
-    void ambilExplore()
+    void ingat("explore", ambilExplore())
       .catch(() => null)
       .then((d) => {
         setData(d);

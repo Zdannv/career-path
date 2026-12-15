@@ -52,6 +52,7 @@ describe("mulaiAnalitik dan lacak", () => {
     const { mulaiAnalitik, lacak } = await muatAnalitik();
     mulaiAnalitik();
     lacak("quest_selesai", { tahap: "EKSPLORASI" });
+    await new Promise((r) => setTimeout(r, 20));
 
     expect(init).not.toHaveBeenCalled();
     expect(kirim).not.toHaveBeenCalled();
@@ -66,6 +67,8 @@ describe("mulaiAnalitik dan lacak", () => {
     mulaiAnalitik();
     mulaiAnalitik();
 
+    // Pustakanya dimuat belakangan (import dinamis), jadi init menyusul.
+    await vi.waitFor(() => expect(init).toHaveBeenCalled());
     expect(init).toHaveBeenCalledTimes(1);
     const [kunci, opsi] = init.mock.calls[0];
     expect(kunci).toBe("kunci-uji");
@@ -84,6 +87,7 @@ describe("mulaiAnalitik dan lacak", () => {
 
     const { mulaiAnalitik } = await muatAnalitik();
     mulaiAnalitik();
+    await vi.waitFor(() => expect(init).toHaveBeenCalled());
 
     const saring = init.mock.calls[0][1]?.before_send;
     if (typeof saring !== "function") throw new Error("before_send harus berupa fungsi");

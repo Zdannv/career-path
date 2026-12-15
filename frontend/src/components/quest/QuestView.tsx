@@ -23,6 +23,7 @@
  */
 
 import { useEffect, useState } from "react";
+import { ingat, ingatan } from "@/lib/cacheLayar";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ClipboardCheck, Flame, Lock, NotepadText } from "lucide-react";
@@ -133,23 +134,24 @@ export function PitaStreak({ s }: { s: Streak }) {
 }
 
 export default function QuestView() {
-  const [data, setData] = useState<QuestBeranda | null>(null);
-  const [streak, setStreak] = useState<Streak | null>(null);
-  const [muat, setMuat] = useState(true);
+  // Kunjungan ulang langsung tampil dari ingatan, lalu diperbarui (lib/cacheLayar.ts).
+  const [data, setData] = useState<QuestBeranda | null>(() => ingatan<QuestBeranda>("questBeranda") ?? null);
+  const [streak, setStreak] = useState<Streak | null>(() => ingatan<Streak | null>("streak") ?? null);
+  const [muat, setMuat] = useState(() => ingatan("questBeranda") === undefined);
   const [galat, setGalat] = useState<string | null>(null);
   // Hanya akun reviewer yang melihat pintu ke antrean praktikum (0058).
   const [reviewer, setReviewer] = useState(false);
 
   useEffect(() => {
     let batal = false;
-    void ambilStreak().then((s) => {
+    void ingat("streak", ambilStreak()).then((s) => {
       if (!batal) setStreak(s);
     });
     // Antrean review baru berguna kalau praktikum dibuka (lib/fitur.ts).
     void (FITUR.PRAKTIKUM ? reviewerSaya() : Promise.resolve(false)).then((r) => {
       if (!batal) setReviewer(r);
     });
-    ambilBeranda()
+    ingat("questBeranda", ambilBeranda())
       .then((d) => {
         if (!batal) setData(d);
       })

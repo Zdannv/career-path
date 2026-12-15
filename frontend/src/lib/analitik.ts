@@ -26,12 +26,18 @@
  * Kalau cakupan di sini bertambah, halaman itu ikut diubah.
  */
 
-import posthog from "posthog-js";
+import type { PostHog } from "posthog-js";
 
 const KUNCI = process.env.NEXT_PUBLIC_POSTHOG_KEY?.trim() ?? "";
 const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim() || "https://us.i.posthog.com";
 
-let aktif = false;
+/**
+ * Pustaka PostHog dimuat hanya kalau kuncinya ada (Desember 2026). Sebelumnya
+ * diimpor langsung, sehingga sekitar 226 KB JavaScript ikut diunduh di setiap
+ * halaman walaupun analitik mati.
+ */
+let ph: PostHog | null = null;
+let mulai = false;
 
 /** Tonggak corong. Tambah di sini dulu supaya namanya tidak berserakan. */
 export type Peristiwa =
@@ -71,7 +77,19 @@ function saring(kelompok: Record<string, unknown> | undefined): void {
 
 /** Dipanggil sekali dari akar aplikasi. Aman dipanggil berulang. */
 export function mulaiAnalitik(): void {
-  if (aktif || !KUNCI || typeof window === "undefined") return;
+  if (mulai || !KUNCI || typeof window === "undefined") return;
+  mulai = true;
+  void import("posthog-js")
+    .then(({ default: posthog }) => {
+      nyalakan(posthog);
+      ph = posthog;
+    })
+    .catch(() => {
+      // Analitik gagal dimuat (diblokir peramban, jaringan): aplikasi jalan terus.
+    });
+}
+
+function nyalakan(posthog: PostHog): void {
   posthog.init(KUNCI, {
     api_host: HOST,
     // Pengunjung anonim: tidak ada profil orang yang dibuat.
@@ -90,7 +108,6 @@ export function mulaiAnalitik(): void {
       return peristiwa;
     },
   });
-  aktif = true;
 }
 
 /** Mencatat satu tonggak corong. Tidak berbuat apa-apa kalau analitik mati. */
@@ -98,9 +115,9 @@ export function lacak(
   nama: Peristiwa,
   properti?: Record<string, string | number | boolean | null>
 ): void {
-  if (!aktif) return;
+  if (!ph) return;
   try {
-    posthog.capture(nama, properti);
+    ph.capture(nama, properti);
   } catch {
     // Analitik tidak boleh menggagalkan alur pengguna.
   }
